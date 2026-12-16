@@ -1,4 +1,4 @@
-name: CI / Deploy
+name: CI / Yangiliklar
 
 on:
   push:
@@ -10,8 +10,6 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages-${{ github.ref }}
@@ -72,21 +70,4 @@ jobs:
           git pull --rebase --quiet origin main && git push --quiet origin HEAD:main || echo "push skipped (main moved); the next run retries"
       - name: Build (minify, cache-busting, templated URLs)
         run: python mini-ges-site/build.py
-      - uses: actions/configure-pages@v5
-        if: github.ref == 'refs/heads/main'
-      - uses: actions/upload-pages-artifact@v3
-        if: github.ref == 'refs/heads/main'
-        with:
-          path: mini-ges-site/dist
-
-  deploy:
-    name: Deploy to GitHub Pages
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+# Sayt endi linverno.uz/mini-ges-site/ da (portfolio-sayt/tools/loyihalar.sh yig'adi), GitHub Pages o'chirilgan.
