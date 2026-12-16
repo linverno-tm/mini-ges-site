@@ -3,7 +3,7 @@
 Ulug'nor GES (600 kVt, 2024-yil avgustdan) va Baliqchi GES (1 000 kVt, 2026-yil kuzidan) — ikkalasi ham ishlab turibdi
 mini gidroelektrostansiyalarini tanishtiruvchi va mini-GES qurish xizmatini sotuvchi sayt.
 
-**Jonli sayt:** https://linverno-tm.github.io/mini-ges-site/
+**Jonli sayt:** https://linverno.uz/mini-ges-site/ (16.12.2026 dan; GitHub Pages o'chirilgan, sayt portfolio-sayt/tools/loyihalar.sh orqali Cloudflare'ga chiqadi)
 
 [![CI / Deploy](https://github.com/linverno-tm/mini-ges-site/actions/workflows/deploy.yml/badge.svg)](https://github.com/linverno-tm/mini-ges-site/actions/workflows/deploy.yml)
 
@@ -18,6 +18,14 @@ Sahifaning yagona «baland ovozli» joyi — ko'k «Aloqa» bloki. Hech narsa o'
 «Videoni ko'rish» tugmasi bosilganda o'ynaydi. Menyu, savollar va forma faqat bosilganda o'zgaradi.
 Bo'limlar: bosh ekran (surat, taklif, 3 ta raqam) → qanday ishlaydi (5 qadam, haqiqiy suratlar) → ikki obyekt → yilnoma →
 hisob-kitob → aloqa → savollar va yangiliklar. Tillar: o'zbekcha, ruscha, inglizcha, xitoycha.
+
+## 16.12.2026: kino bosh ekran
+
+Hokimga ko'rsatish uchun. Bosh ekran endi butun eni bo'ylab Baliqchi GES kanali videosi (Google Flow, Veo/Omni,
+haqiqiy kadrdan; beton qiyalikdagi yozuv va axlat Nano Banana bilan tozalangan, bino o'zgartirilmagan).
+«Qanday ishlaydi» kompyuterda: chapda yopishqoq video kadr (kanal → turbina zali → havza), o'ngda 5 qadam;
+o'rtadagi qadam videoni tanlaydi. Telefonda avvalgi ixcham ro'yxat. Fayllar: `assets/film/` (1080p ≈ 2–3 MB,
+telefon ≈ 0,5–1 MB, oxiri boshiga xfade bilan ulangan aylanma).
 
 ## Texnik qarorlar
 

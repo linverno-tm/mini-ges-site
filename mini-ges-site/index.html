@@ -35,7 +35,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="assets/real/real-5-xs.webp" imagesrcset="assets/real/real-5-xs.webp 750w, assets/real/real-5-sm.webp 960w, assets/real/real-5.webp 1440w" imagesizes="(max-width: 900px) 88vw, 58vw" fetchpriority="high">
+<link rel="preload" as="image" href="assets/film/kanal-xs.webp" imagesrcset="assets/film/kanal-xs.webp 750w, assets/film/kanal-sm.webp 960w, assets/film/kanal.webp 1920w" imagesizes="100vw" fetchpriority="high">
 <link rel="stylesheet" href="css/style.css">
 <script src="js/boot.js"></script>
 
@@ -107,8 +107,14 @@
 
 <!-- ============ 1. HERO: a real plant, then the offer and three facts ============ -->
 <section class="hero" id="hero">
-  <div class="wrap hero__grid">
-    <div class="hero__copy">
+  <div class="hero__stage">
+    <figure class="hero__media">
+      <img class="hero__poster" src="assets/film/kanal-xs.webp" srcset="assets/film/kanal-xs.webp 750w, assets/film/kanal-sm.webp 960w, assets/film/kanal.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Andijon kanali, Baliqchi GES binosi va elektr uzatish liniyasi" fetchpriority="high">
+      <video class="hero__film" muted loop playsinline preload="none" width="1920" height="1080" data-src="assets/film/kanal.mp4" data-src-sm="assets/film/kanal-sm.mp4"></video>
+      <button class="hero__play" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Videoni ko'rish</span></button>
+      <figcaption class="tag">Baliqchi GES, Andijon kanali</figcaption>
+    </figure>
+    <div class="wrap hero__copy">
       <h1 class="hero__title" data-i18n="hero.title">O'z yeringizdagi suvdan elektr ishlab chiqaring</h1>
       <p class="hero__lead">Kanal bo'yida mini-GES loyihalaymiz, quramiz va kalitini topshiramiz.</p>
       <div class="hero__ctas">
@@ -116,12 +122,6 @@
         <a class="btn btn--line" href="#how"><span>Qanday ishlaydi</span></a>
       </div>
     </div>
-    <figure class="hero__media">
-      <img class="hero__poster" src="assets/real/real-5-xs.webp" srcset="assets/real/real-5-xs.webp 750w, assets/real/real-5-sm.webp 960w, assets/real/real-5.webp 1440w" sizes="(max-width: 900px) 88vw, 58vw" width="1440" height="810" alt="Andijon kanali, Baliqchi GES binosi va elektr uzatish liniyasi" fetchpriority="high">
-      <video class="hero__film" muted loop playsinline preload="none" width="1440" height="810" data-src="assets/real/real-5.mp4" data-src-sm="assets/real/real-5-sm.mp4"></video>
-      <button class="hero__play" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Videoni ko'rish</span></button>
-      <figcaption class="tag">Baliqchi GES, Andijon kanali</figcaption>
-    </figure>
   </div>
   <div class="wrap">
     <ul class="facts">
@@ -150,39 +150,47 @@
       <h2 class="h2">Kanaldan olingan suv tok beradi va yana kanalga qaytadi</h2>
       <p class="sec-head__note">P = 9,81 · Q · H · η, kVt</p>
     </header>
+    <div class="how__grid">
+    <div class="how__film" aria-hidden="true">
+      <video class="how__v is-on" data-film="kanal" muted loop playsinline preload="none" width="1920" height="1080" data-poster="assets/film/kanal-sm.webp" data-src="assets/film/kanal.mp4" data-src-sm="assets/film/kanal-sm.mp4"></video>
+      <video class="how__v" data-film="zal" muted loop playsinline preload="none" width="1920" height="1080" data-poster="assets/film/zal-sm.webp" data-src="assets/film/zal.mp4" data-src-sm="assets/film/zal-sm.mp4"></video>
+      <video class="how__v" data-film="havza" muted loop playsinline preload="none" width="1920" height="1080" data-poster="assets/film/havza-sm.webp" data-src="assets/film/havza.mp4" data-src-sm="assets/film/havza-sm.mp4"></video>
+      <div class="how__meter"><i></i></div>
+    </div>
     <ol class="steps">
-      <li class="step">
+      <li class="step" data-film="kanal">
         <img src="assets/steps/qadam-1.webp" srcset="assets/steps/qadam-1-xs.webp 400w, assets/steps/qadam-1.webp 720w" sizes="(max-width: 699px) 112px, (max-width: 1100px) 30vw, 230px" width="720" height="480" alt="G'ildirakli po'lat zatvor" loading="lazy" decoding="async">
         <h3>Kanaldan suv olish</h3>
         <p>Zatvorlar kanal oqimining bir qismini yangi o'zanga buradi, kanal odatdagidek ishlayveradi.</p>
         <span class="step__tag">Q — suv sarfi, m³/s</span>
       </li>
-      <li class="step">
+      <li class="step" data-film="kanal">
         <img src="assets/steps/qadam-2.webp" srcset="assets/steps/qadam-2-xs.webp 400w, assets/steps/qadam-2.webp 720w" sizes="(max-width: 699px) 112px, (max-width: 1100px) 30vw, 230px" width="720" height="480" alt="400 metrlik beton kanal" loading="lazy" decoding="async">
         <h3>400 metrlik derivatsiya kanali</h3>
         <p>Qiyaligi kamroq beton o'zan stansiya oldida napor yig'adi.</p>
         <span class="step__tag">L = 400 m · H — napor, m</span>
       </li>
-      <li class="step">
+      <li class="step" data-film="zal">
         <img src="assets/steps/qadam-3.webp" srcset="assets/steps/qadam-3-xs.webp 400w, assets/steps/qadam-3.webp 720w" sizes="(max-width: 699px) 112px, (max-width: 1100px) 30vw, 230px" width="720" height="480" alt="Ikki gorizontal turbina montaji" loading="lazy" decoding="async">
         <h3>Ikki gorizontal turbina</h3>
         <p>Oqim ikki gorizontal turbinani aylantiradi.</p>
         <span class="step__tag">η ≈ 0,80 — agregat FIK</span>
       </li>
-      <li class="step">
+      <li class="step" data-film="zal">
         <img src="assets/steps/qadam-4.webp" srcset="assets/steps/qadam-4-xs.webp 400w, assets/steps/qadam-4.webp 720w" sizes="(max-width: 699px) 112px, (max-width: 1100px) 30vw, 230px" width="720" height="480" alt="Stansiya binosi va ko'prik krani" loading="lazy" decoding="async">
         <h3>Generator va transformator</h3>
         <p>Generator aylanishni tokka aylantiradi, transformator kuchlanishni ko'taradi.</p>
         <span class="step__tag">P = 9,81 · Q · H · η, kVt</span>
       </li>
-      <li class="step">
+      <li class="step" data-film="havza">
         <img src="assets/steps/qadam-5.webp" srcset="assets/steps/qadam-5-xs.webp 400w, assets/steps/qadam-5.webp 720w" sizes="(max-width: 699px) 112px, (max-width: 1100px) 30vw, 230px" width="720" height="480" alt="Stansiya va elektr uzatish liniyasi" loading="lazy" decoding="async">
         <h3>Suv qaytadi, tok tarmoqqa ketadi</h3>
         <p>Sug'orish uchun bir tomchi ham yo'qolmaydi.</p>
         <span class="step__tag">kVt·soat — yillik ishlab chiqarish</span>
       </li>
     </ol>
-    <p class="how__src">Suratlar: Baliqchi GES, 2025–2026-yillar.</p>
+    </div>
+    <p class="how__src">Suratlar va videolar: Baliqchi GES, 2025–2026-yillar.</p>
   </div>
 </section>
 
@@ -222,8 +230,8 @@
 
       <article class="plant plant--new">
         <div class="plant__visual">
-          <img class="plant__photo" src="assets/real/baliqchi-ish-sm.webp" srcset="assets/real/baliqchi-ish-sm.webp 800w, assets/real/baliqchi-ish.webp 1440w" sizes="(max-width: 900px) 100vw, 50vw" width="1440" height="810" alt="Baliqchi GES: turbinadan chiqqan suv havzadan kanalga qaytmoqda, orqada stansiya binosi" loading="lazy" decoding="async">
-          <span class="tag tag--real">Haqiqiy surat · 2026-yil oktyabr</span>
+          <img class="plant__photo" src="assets/film/havza-sm.webp" srcset="assets/film/havza-sm.webp 960w, assets/film/havza.webp 1920w" sizes="(max-width: 900px) 100vw, 50vw" width="1920" height="1080" alt="Baliqchi GES: turbinadan chiqqan suv havzadan kanalga qaytmoqda, orqada stansiya binosi" loading="lazy" decoding="async">
+          <span class="tag tag--real">Baliqchi GES · 2026-yil oktyabr</span>
         </div>
         <div class="plant__body">
           <span class="pill pill--live"><i></i>Ishlab turibdi</span>

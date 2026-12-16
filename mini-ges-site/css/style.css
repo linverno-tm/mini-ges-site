@@ -124,32 +124,39 @@ main:focus { outline: none; }
 .mmenu__foot { display: grid; gap: 14px; justify-items: start; padding-top: 28px; font-size: 17px; }
 .mmenu__foot a { text-decoration: none; }
 
-/* ---------------- 1. hero ---------------- */
-.hero { padding: 16px 0 clamp(40px, 6vw, 72px); }
-.hero__grid { display: grid; gap: 24px; }
-.hero__copy { display: grid; gap: 18px; align-content: center; }
-.hero__title { font: 700 clamp(40px, 10vw, 66px)/1.02 var(--f-head); font-stretch: 85%; letter-spacing: -.015em; max-width: 15ch; }
-.hero__lead { color: var(--muted); font-size: clamp(17px, 1.6vw, 20px); max-width: 38ch; }
-.hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
-.hero__media { position: relative; order: -1; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r); background: #C9D2D0; }
+/* ---------------- 1. hero: the canal film, full bleed (16.12) ----------------
+   The film is the first thing seen: edge to edge, the offer set low over it on a dark wash from below,
+   the nameplate of facts directly under it. The still (LCP) is there from the first frame. */
+.hero { padding: 0 0 clamp(40px, 6vw, 72px); }
+.hero__stage { position: relative; display: grid; align-items: end; min-height: clamp(520px, calc(100svh - var(--nav-h)), 960px); overflow: hidden; background: #22313B; color: #fff; isolation: isolate; }
+.hero__media { position: absolute; inset: 0; z-index: -1; }
+.hero__media::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to top, rgba(8, 26, 42, .86) 0%, rgba(8, 26, 42, .55) 34%, rgba(8, 26, 42, 0) 66%),
+              linear-gradient(to right, rgba(8, 26, 42, .45), rgba(8, 26, 42, 0) 55%); }
 .hero__poster, .hero__film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero__film { opacity: 0; transition: opacity .4s; }
+.hero__film { opacity: 0; transition: opacity .6s; }
 .hero__film.is-playing { opacity: 1; }
-.hero__play { position: absolute; left: 12px; bottom: 12px; z-index: 3; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--ink); font-weight: 600; font-size: 15px; }
+.hero__copy { position: relative; display: grid; gap: clamp(16px, 2vw, 24px); padding-top: 120px; padding-bottom: clamp(28px, 5vw, 64px); }
+.hero__title { font: 700 clamp(40px, 10vw, 92px)/.96 var(--f-head); font-stretch: 85%; letter-spacing: -.025em; max-width: 14ch; text-wrap: balance; text-shadow: 0 2px 30px rgba(8, 26, 42, .35); }
+.hero__lead { color: rgba(255, 255, 255, .88); font-size: clamp(17px, 1.6vw, 21px); max-width: 40ch; }
+.hero__ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.hero .btn--line { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .55); color: #fff; }
+.hero .btn--line:hover { background: rgba(255, 255, 255, .16); border-color: #fff; }
+.hero__play { position: absolute; right: var(--gutter); bottom: clamp(28px, 5vw, 64px); z-index: 3; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 999px; background: rgba(255, 255, 255, .94); color: var(--ink); font-weight: 600; font-size: 15px; }
 .hero__play .i { width: 22px; height: 22px; fill: var(--brand); stroke: none; }
 .hero__play:hover { background: #fff; }
 .hero.is-film .hero__play { display: none; }
-.hero__media .tag { top: 10px; bottom: auto; }   /* the play button owns the bottom edge */
-.hero.is-film .hero__play { display: none; }
-@media (min-width: 900px) {
-  .hero { padding-top: 32px; }
-  .hero__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: clamp(32px, 4vw, 64px); }
-  .hero__media { order: 0; aspect-ratio: 4 / 3; }
-  .hero__title { font-size: clamp(44px, 4.6vw, 66px); }
+.hero__media .tag { top: 14px; right: var(--gutter); bottom: auto; background: rgba(8, 26, 42, .55); color: #fff; backdrop-filter: blur(6px); }
+.hero .facts { margin-top: 0; border-radius: 0 0 var(--r) var(--r); }
+@media (max-width: 699px) {
+  .hero__stage { min-height: min(86svh, 720px); }
+  .hero__play { top: 14px; bottom: auto; left: var(--gutter); right: auto; }
+  .hero .btn { flex: 1 1 auto; }
+  .hero__poster, .hero__film { object-position: 30% 50%; }
 }
 
 /* the nameplate: three facts on concrete, the one bold strip of the page top */
-.facts { margin-top: clamp(28px, 4vw, 48px); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--paper); border-top: 3px solid var(--brand); border-radius: 0 0 var(--r) var(--r); }
+.facts { margin-top: clamp(28px, 4vw, 48px); position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); background: var(--paper); border-top: 3px solid var(--brand); border-radius: 0 0 var(--r) var(--r); }
 .fact { display: grid; gap: 6px; align-content: start; padding: 18px clamp(16px, 2vw, 28px) 20px; }
 .fact + .fact { border-left: 1px solid var(--line); }
 .fact__name { font-size: 14px; color: var(--muted); }
@@ -178,6 +185,27 @@ main:focus { outline: none; }
   .step h3::before { font-size: 17px; margin-bottom: 6px; }
 }
 @media (min-width: 1100px) { .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; } }
+.how__film { display: none; }
+
+/* desktop: one film frame stays on screen while the five steps pass beside it; the step in the middle of
+   the screen picks the clip (canal → turbine hall → outlet basin). Phones keep the compact list with photos. */
+@media (min-width: 1100px) {
+  .how__grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(40px, 5vw, 80px); align-items: start; }
+  .how__film { display: block; position: sticky; top: max(calc(var(--nav-h) + 24px), calc(50svh - 15vw + 32px)); aspect-ratio: 16 / 10; border-radius: var(--r); overflow: hidden; background: #22313B; }
+  .how__v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s ease; }
+  .how__v.is-on { opacity: 1; }
+  .how__meter { position: absolute; left: 16px; right: 16px; bottom: 14px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .35); overflow: hidden; }
+  .how__meter i { position: absolute; inset: 0; background: #fff; transform-origin: left; transform: scaleX(var(--p, .2)); transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
+  .how__grid .steps { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 8vh 0 18vh; }
+  .how__grid .step { min-height: 46vh; align-content: center; gap: 10px; opacity: .38; transition: opacity .4s; }
+  .how__grid .step.is-on { opacity: 1; }
+  .how__grid .step img { display: none; }
+  .how__grid .step h3 { font-size: clamp(26px, 2.4vw, 34px); font-stretch: 85%; line-height: 1.1; }
+  .how__grid .step h3::before { font-size: 20px; margin-bottom: 10px; }
+  .how__grid .step p { font-size: 18px; max-width: 34ch; }
+  .how__grid .steps::before, .how__grid .steps::after { display: none; }
+  .how__grid .step h3, .how__grid .step p, .how__grid .step__tag { padding-left: 0; }
+}
 
 /* ---------------- 3. projects: two plants ---------------- */
 .projects { padding: var(--sec) 0; }
@@ -418,7 +446,9 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 
 @media (prefers-reduced-motion: no-preference) {
   /* 1 — once, on load */
-  .hero__ctas { animation: rise .7s .12s cubic-bezier(.22, 1, .36, 1) both; }
+  .hero__title, .hero__lead { animation: rise .9s cubic-bezier(.22, 1, .36, 1) both; }
+  .hero__lead { animation-delay: .08s; }
+  .hero__ctas { animation: rise .7s .16s cubic-bezier(.22, 1, .36, 1) both; }
   .fact { animation: rise .7s cubic-bezier(.22, 1, .36, 1) both; }
   .fact:nth-child(1) { animation-delay: .22s; }
   .fact:nth-child(2) { animation-delay: .3s; }

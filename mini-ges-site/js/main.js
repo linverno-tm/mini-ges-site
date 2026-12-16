@@ -203,6 +203,33 @@ const L = {
     }
   }
 
+  // ------------------------------------------------------------------ "how" film (desktop, 16.12)
+  // The frame stays on screen while the five steps pass beside it. The step crossing the middle of the screen
+  // lights up and picks its clip: canal (1–2), turbine hall (3–4), outlet basin (5). Only the visible clip plays.
+  const howFilm = $('.how__film');
+  if (howFilm && matchMedia('(min-width: 1100px)').matches) {
+    const vids = $$('.how__v', howFilm), steps = $$('.how__grid .step'), meter = $('.how__meter i', howFilm);
+    vids.forEach(v => { if (v.dataset.poster) v.poster = v.dataset.poster; });
+    const ctl = {};
+    vids.forEach(v => { ctl[v.dataset.film] = clip(v); });
+    let cur = vids[0].dataset.film, seen = false;
+    const pick = (i) => {
+      const name = steps[i].dataset.film;
+      steps.forEach((s, k) => s.classList.toggle('is-on', k === i));
+      if (meter) meter.style.setProperty('--p', (i + 1) / steps.length);
+      if (name !== cur) {
+        ctl[cur].pause();
+        vids.forEach(v => v.classList.toggle('is-on', v.dataset.film === name));
+        cur = name;
+      }
+      if (seen) ctl[cur].play();
+    };
+    pick(0);
+    const mid = io((es) => es.forEach(e => { if (e.isIntersecting) pick(steps.indexOf(e.target)); }), { rootMargin: '-45% 0px -45% 0px' });
+    steps.forEach(s => mid.observe(s));
+    io(([e]) => { seen = e.isIntersecting && !document.hidden; seen ? ctl[cur].play() : ctl[cur].pause(); }).observe(howFilm);
+  }
+
   // ------------------------------------------------------------------ live energy counter (Ulug'nor GES)
   // Estimate from the station's real annual output (5.2 GWh) since the opening on 29 August 2024.
   const LIVE = { start: Date.parse('2024-08-29T12:00:00+05:00'), perSec: 5.2e6 / (365.25 * 86400), co2: CALC.co2 / 1000, coal: CALC.coal / 1000 };

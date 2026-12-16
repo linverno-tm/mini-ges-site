@@ -12,7 +12,7 @@ import i18n  # noqa: E402  (tools/i18n.py)
 
 # Public address of the site, with a trailing slash. Change it here (or via the
 # SITE_URL env var) once the domain is bought; everything else follows.
-SITE_URL = os.environ.get('SITE_URL', 'https://linverno-tm.github.io/mini-ges-site/')
+SITE_URL = os.environ.get('SITE_URL', 'https://linverno.uz/mini-ges-site/')
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 DIST = os.path.join(ROOT, 'dist')
