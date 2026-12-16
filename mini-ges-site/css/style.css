@@ -168,43 +168,85 @@ main:focus { outline: none; }
   .fact--count { grid-column: auto; border-left: 1px solid var(--line) !important; border-top: 0; }
 }
 
-/* ---------------- 2. how: five real steps ---------------- */
-.how { background: var(--paper); padding: var(--sec) 0; }
-.steps { counter-reset: st; display: grid; gap: 18px; }
-.step { counter-increment: st; display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 4px 16px; align-content: start; }
-.step img { grid-row: span 4; width: 112px; aspect-ratio: 1; object-fit: cover; border-radius: var(--r); background: var(--concrete); }
-.step h3 { font: 600 19px/1.25 var(--f-head); font-stretch: 92%; }
-.step h3::before { content: counter(st); display: block; margin-bottom: 2px; font: 700 15px/1 var(--f-head); font-stretch: 85%; color: var(--brand); }
-.step p { font-size: 16px; color: var(--muted); }
-.step__tag { justify-self: start; margin-top: 4px; font-size: 13px; color: var(--water); font-variant-numeric: tabular-nums; }
-.how__src { margin-top: 28px; font-size: 14px; color: var(--muted); }
-@media (min-width: 700px) {
-  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 24px; }
-  .step { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .step img { grid-row: auto; width: 100%; aspect-ratio: 3 / 2; margin-bottom: 8px; }
-  .step h3::before { font-size: 17px; margin-bottom: 6px; }
-}
-@media (min-width: 1100px) { .steps { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; } }
-.how__film { display: none; }
+/* ---------------- 2. how: one schematic, the camera follows the water (16.12) ----------------
+   Dark "night drawing" band: the one dramatic moment of the page. The section is tall; its picture stays
+   pinned while five invisible markers scroll past. Each marker lights one part (water flows, rotor spins,
+   current runs to the homes). On phones the camera zooms into the lit part; on wide screens the whole
+   scheme stays in view and the other parts dim. */
+.viz { position: relative; background: #0B1D2C; color: #fff; }
+.viz__pin { position: sticky; top: var(--nav-h); height: calc(100svh - var(--nav-h)); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: clamp(20px, 4vh, 44px) 0 clamp(20px, 4vh, 40px); overflow: hidden;
+  background: radial-gradient(80% 60% at 60% 55%, #12395A 0%, rgba(11, 29, 44, 0) 70%), #0B1D2C; }
+.viz__head .h2 { color: #fff; }
+.viz__stage { position: relative; min-height: 0; display: grid; place-items: center; padding-inline: var(--gutter); }
+.viz__svg { width: 100%; height: 100%; max-height: 100%; overflow: hidden; }
+@media (max-width: 899px) { .viz__stage { padding-inline: 0; } .viz__pin { padding-bottom: calc(78px + env(safe-area-inset-bottom)); } }
 
-/* desktop: one film frame stays on screen while the five steps pass beside it; the step in the middle of
-   the screen picks the clip (canal → turbine hall → outlet basin). Phones keep the compact list with photos. */
-@media (min-width: 1100px) {
-  .how__grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(40px, 5vw, 80px); align-items: start; }
-  .how__film { display: block; position: sticky; top: max(calc(var(--nav-h) + 24px), calc(50svh - 15vw + 32px)); aspect-ratio: 16 / 10; border-radius: var(--r); overflow: hidden; background: #22313B; }
-  .how__v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .7s ease; }
-  .how__v.is-on { opacity: 1; }
-  .how__meter { position: absolute; left: 16px; right: 16px; bottom: 14px; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .35); overflow: hidden; }
-  .how__meter i { position: absolute; inset: 0; background: #fff; transform-origin: left; transform: scaleX(var(--p, .2)); transition: transform .5s cubic-bezier(.22, 1, .36, 1); }
-  .how__grid .steps { grid-template-columns: minmax(0, 1fr); gap: 0; padding: 8vh 0 18vh; }
-  .how__grid .step { min-height: 46vh; align-content: center; gap: 10px; opacity: .38; transition: opacity .4s; }
-  .how__grid .step.is-on { opacity: 1; }
-  .how__grid .step img { display: none; }
-  .how__grid .step h3 { font-size: clamp(26px, 2.4vw, 34px); font-stretch: 85%; line-height: 1.1; }
-  .how__grid .step h3::before { font-size: 20px; margin-bottom: 10px; }
-  .how__grid .step p { font-size: 18px; max-width: 34ch; }
-  .how__grid .steps::before, .how__grid .steps::after { display: none; }
-  .how__grid .step h3, .how__grid .step p, .how__grid .step__tag { padding-left: 0; }
+.viz__caps { display: grid; gap: 14px; }
+.viz__list { display: grid; }
+.viz__list li { grid-area: 1 / 1; display: grid; gap: 4px; opacity: 0; transform: translateY(10px); transition: opacity .4s, transform .4s; }
+.viz__list li.is-on { opacity: 1; transform: none; }
+.viz__list b { font: 700 clamp(24px, 3.2vw, 40px)/1.1 var(--f-head); font-stretch: 85%; letter-spacing: -.01em; }
+.viz__list span { color: #9FC3DE; font-size: clamp(16px, 1.4vw, 19px); }
+.viz__dots { display: flex; gap: 6px; }
+.viz__dots i { width: 28px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .2); transition: background .4s; }
+.viz__dots i.is-on { background: #FFC93C; }
+.viz__marks { margin-top: calc(-100svh + var(--nav-h)); pointer-events: none; }
+.viz__marks i { display: block; height: 70svh; }
+.viz__marks i:last-child { height: 100svh; }
+
+/* drawing */
+.vz-edge { stroke: #4A6074; stroke-width: 2; fill: none; }
+.vz-house { fill: rgba(255, 255, 255, .04); stroke: #5C7489; stroke-width: 2; }
+.vz-roof { fill: none; stroke: #5C7489; stroke-width: 3; stroke-linejoin: round; }
+.vz-ring { fill: #0E3150; stroke: #4FB6E8; stroke-width: 3; }
+.vz-flow { fill: none; stroke: rgba(255, 255, 255, .75); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 14 22; }
+.vz-dim { fill: none; stroke: #FFC93C; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.vz-h { fill: #FFC93C; font: 700 38px/1 var(--f-head); }
+.vz-n { fill: #FFC93C; font: 700 26px/1 var(--f-head); text-anchor: middle; }
+.vz-bolt { fill: none; stroke: #FFC93C; stroke-width: 3; stroke-linejoin: round; }
+.vz-wire { fill: none; stroke: #3B5266; stroke-width: 3; }
+.vz-pulse { fill: none; stroke: #FFC93C; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 10 40; opacity: 0; }
+.vz-coil { stroke: #C8D3DC; stroke-width: 3; }
+.vz-pylon path { fill: none; stroke: #8FA2B3; stroke-width: 3; stroke-linejoin: round; }
+.vz-home { fill: #1B3043; stroke: #6E869B; stroke-width: 2; }
+.vz-win { fill: #2A3F52; transition: fill .6s; }
+.vz-glow { opacity: 0; transition: opacity .8s; }
+.vz-part { transition: opacity .5s; }
+.viz[data-s="5"] .vz-win { fill: #FFD25A; }
+.viz[data-s="5"] .vz-glow { opacity: 1; }
+.viz:not([data-s="1"]):not([data-s="2"]):not([data-s="3"]) .vz-pulse { opacity: 1; }
+@media (min-width: 900px) {
+  .viz__pin { grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); grid-template-rows: auto minmax(0, 1fr); column-gap: 24px; }
+  .viz__head { grid-column: 1 / -1; }
+  .viz__caps { grid-column: 1; grid-row: 2; align-self: center; padding-right: 0; margin-right: 0; max-width: none; }
+  .viz__stage { grid-column: 2; grid-row: 2; padding-left: 0; }
+  .viz[data-s] .vz-part { opacity: .28; }
+  .viz[data-s="1"] .vz-part[data-s="1"], .viz[data-s="2"] .vz-part[data-s="2"], .viz[data-s="3"] .vz-part[data-s="3"],
+  .viz[data-s="4"] .vz-part[data-s="4"], .viz[data-s="5"] .vz-part[data-s="5"] { opacity: 1; }
+
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vz-flow { animation: vz-flow 1.2s linear infinite; }
+  .vz-flow--fast { animation-duration: .6s; }
+  .vz-pulse { animation: vz-flow .9s linear infinite; }
+  .vz-rotor { animation: spin 3s linear infinite; }
+  .viz[data-s="3"] .vz-rotor, .viz[data-s="4"] .vz-rotor, .viz[data-s="5"] .vz-rotor { animation-duration: .9s; }
+  .viz[data-s="4"] .vz-bolt { animation: vz-blink .5s steps(2) infinite; }
+}
+@keyframes vz-flow { to { stroke-dashoffset: -36; } }
+@keyframes vz-blink { 50% { opacity: .2; } }
+
+/* ---------------- 3. inside: short films, one caption each ---------------- */
+.wall { padding: var(--sec) 0 0; }
+.wall .h2 { margin-bottom: clamp(20px, 3vw, 36px); }
+.wall__grid { display: grid; gap: 12px; }
+.wall__item { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r); background: #22313B; }
+.wall__item video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wall__item figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 16px 14px; color: #fff; font: 700 clamp(19px, 1.8vw, 24px)/1.15 var(--f-head); font-stretch: 85%;
+  background: linear-gradient(to top, rgba(8, 26, 42, .8), rgba(8, 26, 42, 0)); }
+@media (min-width: 800px) {
+  .wall__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .wall__item--big { grid-column: 1 / -1; aspect-ratio: 21 / 9; }
 }
 
 /* ---------------- 3. projects: two plants ---------------- */
@@ -214,7 +256,9 @@ main:focus { outline: none; }
 .plants { display: grid; gap: 20px; }
 .plant { display: grid; align-content: start; border-radius: var(--r); overflow: hidden; background: var(--paper); }
 .plant__visual { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #C9D2D0; }
-.plant__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.plant__photo, .plant__film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.plant__film { opacity: 0; transition: opacity .6s; }
+.plant__film.is-playing { opacity: 1; }
 .plant__body { display: grid; gap: 14px; align-content: start; padding: clamp(20px, 2.6vw, 32px); }
 .plant h3 { font: 700 clamp(30px, 3.4vw, 42px)/1.05 var(--f-head); font-stretch: 85%; letter-spacing: -.01em; }
 .plant__lead { font-size: 17px; color: var(--muted); }
@@ -441,8 +485,6 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
    3 signs of life: the "running" dot breathes, the kWh counter counts up and ticks
    4 answers to input: the calculator's rotor spins with the power, the fall flows; photos lean in on hover */
 .live-num { display: inline-block; font-variant-numeric: tabular-nums; }
-.steps { position: relative; }
-.step:nth-child(n+4) h3::before { color: var(--ok); }      /* water up to the turbine, current after it */
 
 @media (prefers-reduced-motion: no-preference) {
   /* 1 — once, on load */
@@ -466,17 +508,6 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 
   /* 2 + bars — scroll-driven, progressive enhancement (decorative: no fallback, the static page is complete) */
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    .steps { view-timeline: --steps block; }
-    .steps::before, .steps::after { content: ""; position: absolute; pointer-events: none; border-radius: 2px; }
-    .steps::before { background: var(--line); }
-    .steps::after { background: linear-gradient(var(--water), var(--brand) 55%, var(--ok) 78%); transform-origin: top; animation: fill-y linear both; animation-timeline: --steps; animation-range: entry 70% cover 70%; }
-    .steps::before, .steps::after { left: 124px; top: 6px; bottom: 6px; width: 2px; }
-    .step h3, .step p, .step__tag { padding-left: 14px; }
-    @media (min-width: 700px) {
-      .steps::before, .steps::after { left: 0; right: 0; top: -22px; bottom: auto; width: auto; height: 3px; }
-      .steps::after { background: linear-gradient(90deg, var(--water), var(--brand) 55%, var(--ok) 78%); transform-origin: left; animation-name: fill-x; animation-range: entry 80% cover 55%; }
-      .step h3, .step p, .step__tag { padding-left: 0; }
-    }
     .eco__bar i { transform-origin: left; animation: fill-x linear both; animation-timeline: view(); animation-range: entry 20% cover 45%; }
   }
 }

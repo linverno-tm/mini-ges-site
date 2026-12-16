@@ -203,32 +203,54 @@ const L = {
     }
   }
 
-  // ------------------------------------------------------------------ "how" film (desktop, 16.12)
-  // The frame stays on screen while the five steps pass beside it. The step crossing the middle of the screen
-  // lights up and picks its clip: canal (1–2), turbine hall (3–4), outlet basin (5). Only the visible clip plays.
-  const howFilm = $('.how__film');
-  if (howFilm && matchMedia('(min-width: 1100px)').matches) {
-    const vids = $$('.how__v', howFilm), steps = $$('.how__grid .step'), meter = $('.how__meter i', howFilm);
-    vids.forEach(v => { if (v.dataset.poster) v.poster = v.dataset.poster; });
-    const ctl = {};
-    vids.forEach(v => { ctl[v.dataset.film] = clip(v); });
-    let cur = vids[0].dataset.film, seen = false;
-    const pick = (i) => {
-      const name = steps[i].dataset.film;
-      steps.forEach((s, k) => s.classList.toggle('is-on', k === i));
-      if (meter) meter.style.setProperty('--p', (i + 1) / steps.length);
-      if (name !== cur) {
-        ctl[cur].pause();
-        vids.forEach(v => v.classList.toggle('is-on', v.dataset.film === name));
-        cur = name;
-      }
-      if (seen) ctl[cur].play();
+  // ------------------------------------------------------------------ "how" schematic (16.12)
+  // Five invisible markers scroll past the pinned drawing; the one crossing the middle picks the stage.
+  // Phones: the camera (a transform on one <g>) moves to the lit part. Wide screens: the whole drawing, others dim.
+  const viz = $('.viz');
+  if (viz) {
+    const caps = $$('.viz__list li', viz), dots = $$('.viz__dots i', viz), marks = $$('.viz__marks i', viz);
+    // centre x, centre y and width of the part each stage shows on a phone (drawing is 1200 x 600)
+    const VIEW = [[200, 200, 440], [440, 300, 520], [720, 320, 420], [880, 290, 440], [1020, 330, 440]];
+    const svg = $('.viz__svg', viz), FULL = [0, 0, 1200, 600];
+    let vb = FULL.slice(), anim = 0;
+    const setVb = (b) => { vb = b; svg.setAttribute('viewBox', b.map(n => n.toFixed(1)).join(' ')); };
+    const aim = (i) => {
+      const [cx, c0, w0] = VIEW[i], r = svg.clientHeight / Math.max(1, svg.clientWidth);
+      // wide screens: a wider shot of the same place, so the neighbours stay in view
+      const w = wide() ? Math.min(1200, w0 * 1.7) : w0, h = w * r, cy = wide() ? Math.min(c0, 600 - h / 2 + 40) : c0;
+      return [Math.max(0, Math.min(1200 - w, cx - w / 2)), cy - h / 2, w, h];
     };
-    pick(0);
-    const mid = io((es) => es.forEach(e => { if (e.isIntersecting) pick(steps.indexOf(e.target)); }), { rootMargin: '-45% 0px -45% 0px' });
-    steps.forEach(s => mid.observe(s));
-    io(([e]) => { seen = e.isIntersecting && !document.hidden; seen ? ctl[cur].play() : ctl[cur].pause(); }).observe(howFilm);
+    const fly = (to) => {
+      cancelAnimationFrame(anim);
+      if (reduced) return setVb(to);
+      const from = vb.slice(), t0 = performance.now(), D = 900;
+      const step = (t) => {
+        const k = Math.min(1, (t - t0) / D), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        setVb(from.map((v, j) => v + (to[j] - v) * e));
+        if (k < 1) anim = requestAnimationFrame(step);
+      };
+      anim = requestAnimationFrame(step);
+    };
+    let cur = 0;
+    const show = (i) => {
+      cur = i;
+      viz.dataset.s = i + 1;
+      caps.forEach((c, k) => c.classList.toggle('is-on', k === i));
+      dots.forEach((d, k) => d.classList.toggle('is-on', k <= i));
+      fly(aim(i));
+    };
+    addEventListener('resize', () => { cancelAnimationFrame(anim); setVb(aim(cur)); });
+    show(0);
+    const mid = io((es) => es.forEach(e => { if (e.isIntersecting) show(marks.indexOf(e.target)); }), { rootMargin: '-50% 0px -50% 0px' });
+    marks.forEach(m => mid.observe(m));
   }
+
+  // ------------------------------------------------------------------ "inside": each film plays only while on screen
+  $$('.wall__item video, .plant__film').forEach(v => {
+    if (v.dataset.poster) v.poster = v.dataset.poster;
+    const c = clip(v);
+    io(([e]) => { e.isIntersecting && !document.hidden ? c.play() : c.pause(); }, { threshold: .35 }).observe(v);
+  });
 
   // ------------------------------------------------------------------ live energy counter (Ulug'nor GES)
   // Estimate from the station's real annual output (5.2 GWh) since the opening on 29 August 2024.

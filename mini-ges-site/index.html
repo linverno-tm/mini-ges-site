@@ -143,54 +143,122 @@
   </div>
 </section>
 
-<!-- ============ 2. HOW: five steps, each with a real photo ============ -->
-<section class="how" id="how">
+<!-- ============ 2. HOW: one animated schematic, the camera follows the water ============ -->
+<section class="viz" id="how" aria-labelledby="vizH">
+  <div class="viz__pin">
+    <div class="wrap viz__head">
+      <h2 class="h2" id="vizH">Suv qanday tokka aylanadi</h2>
+    </div>
+    <div class="viz__stage">
+      <svg class="viz__svg" viewBox="0 0 1200 600" role="img" aria-label="Mini-GES sxemasi: kanal suvi zatvordan derivatsiya kanaliga kiradi, stansiyada turbinani aylantiradi, generator tok beradi, tok uylarga ketadi, suv kanalga qaytadi">
+        <defs>
+          <linearGradient id="vzWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FB6E8"/><stop offset="1" stop-color="#1F6FA8"/></linearGradient>
+          <linearGradient id="vzEarth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A3B4A"/><stop offset="1" stop-color="#16232F"/></linearGradient>
+          <radialGradient id="vzGlow"><stop offset="0" stop-color="#FFD25A" stop-opacity=".9"/><stop offset="1" stop-color="#FFD25A" stop-opacity="0"/></radialGradient>
+        </defs>
+        <g class="viz__cam">
+          <!-- ground -->
+          <path class="vz-earth" d="M0 218 H250 V226 H640 V250 C640 250 600 250 600 300 V470 H1200 V600 H0 Z" fill="url(#vzEarth)"/>
+          <path d="M0 218 H250" class="vz-edge"/><path d="M272 226 H600" class="vz-edge"/><path d="M860 470 H1200" class="vz-edge"/>
+
+          <!-- 1 canal + gate -->
+          <g class="vz-part" data-s="1">
+            <rect x="0" y="168" width="250" height="50" fill="url(#vzWater)"/>
+            <path class="vz-flow" d="M10 186 H240 M30 202 H230"/>
+            <g class="vz-gate">
+              <rect x="250" y="112" width="22" height="70" rx="2" fill="#7D8A96"/>
+              <rect x="246" y="104" width="30" height="10" rx="2" fill="#9AA7B3"/>
+              <circle cx="261" cy="128" r="7" fill="#D64545"/><circle cx="261" cy="160" r="7" fill="#D64545"/>
+            </g>
+            <text class="vz-n" x="120" y="150">1</text>
+          </g>
+
+          <!-- 2 derivation channel + head -->
+          <g class="vz-part" data-s="2">
+            <path d="M272 176 L640 188 V226 H272 Z" fill="url(#vzWater)"/>
+            <path class="vz-flow" d="M285 192 L630 202 M300 210 L620 216"/>
+            <g class="vz-head">
+              <path d="M560 188 V448" class="vz-dim"/>
+              <path d="M552 196 L560 186 L568 196 M552 440 L560 450 L568 440" class="vz-dim"/>
+              <text x="576" y="330" class="vz-h">H</text>
+            </g>
+            <text class="vz-n" x="430" y="160">2</text>
+          </g>
+
+          <!-- 3 station, penstock, turbine -->
+          <g class="vz-part" data-s="3">
+            <path d="M640 188 V226 C640 300 700 330 700 380 V420 H676 V384 C676 344 616 314 616 250 V226" fill="url(#vzWater)" opacity=".95"/>
+            <path class="vz-flow vz-flow--fast" d="M628 200 C628 300 690 330 690 400"/>
+            <rect x="600" y="120" width="260" height="350" rx="4" class="vz-house"/>
+            <path d="M592 124 L730 72 L868 124" class="vz-roof"/>
+            <g class="vz-turbine" transform="translate(720 410)">
+              <circle r="42" class="vz-ring"/>
+              <g class="vz-rotor">
+                <path d="M0 -34 C10 -18 10 -8 0 0 C-6 -10 -8 -22 0 -34Z M0 34 C-10 18 -10 8 0 0 C6 10 8 22 0 34Z M-34 0 C-18 -10 -8 -10 0 0 C-10 6 -22 8 -34 0Z M34 0 C18 10 8 10 0 0 C10 -6 22 -8 34 0Z" fill="#7CC6F0"/>
+                <circle r="7" fill="#E8F4FC"/>
+              </g>
+            </g>
+            <text class="vz-n" x="660" y="160">3</text>
+          </g>
+
+          <!-- 4 generator, transformer, line -->
+          <g class="vz-part" data-s="4">
+            <rect x="762" y="405" width="40" height="10" fill="#9AA7B3"/>
+            <g class="vz-gen">
+              <rect x="800" y="378" width="48" height="64" rx="6" fill="#2E6FD0"/>
+              <path d="M824 392 L816 412 H828 L820 430" class="vz-bolt"/>
+            </g>
+            <path class="vz-wire" d="M824 378 V180 H930 V200"/>
+            <path class="vz-pulse" d="M824 378 V180 H930 V200"/>
+            <g class="vz-tr"><rect x="905" y="200" width="50" height="58" rx="4" fill="#5B6B79"/><path d="M915 214 H945 M915 228 H945 M915 242 H945" class="vz-coil"/></g>
+            <text class="vz-n" x="880" y="160">4</text>
+          </g>
+
+          <!-- 5 power to homes, water back to the canal -->
+          <g class="vz-part" data-s="5">
+            <path d="M860 430 H1200 V470 H860 Z" fill="url(#vzWater)"/>
+            <path class="vz-flow" d="M870 446 H1190 M900 460 H1180"/>
+            <path d="M776 420 H860 V470 H776 Z" fill="url(#vzWater)" opacity=".9"/>
+            <path class="vz-flow vz-flow--fast" d="M770 440 H860"/>
+            <g class="vz-pylon"><path d="M1020 330 L1040 140 L1060 330 M1026 270 H1054 M1031 220 H1049 M1012 160 H1068 M1036 186 H1044" /></g>
+            <path class="vz-wire" d="M955 214 C990 214 1000 160 1012 160 M1068 160 C1090 160 1110 200 1130 226"/>
+            <path class="vz-pulse" d="M955 214 C990 214 1000 160 1012 160 M1068 160 C1090 160 1110 200 1130 226"/>
+            <g class="vz-homes">
+              <path d="M1100 300 V250 L1130 226 L1160 250 V300 Z" class="vz-home"/>
+              <path d="M1150 330 V290 L1172 272 L1194 290 V330 Z" class="vz-home"/>
+              <rect x="1112" y="262" width="14" height="14" class="vz-win"/><rect x="1136" y="262" width="14" height="14" class="vz-win"/>
+              <rect x="1160" y="298" width="12" height="12" class="vz-win"/><rect x="1178" y="298" width="10" height="12" class="vz-win"/>
+              <circle cx="1130" cy="270" r="60" fill="url(#vzGlow)" class="vz-glow"/>
+            </g>
+            <text class="vz-n" x="1100" y="200">5</text>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="wrap viz__caps" aria-live="polite">
+      <ol class="viz__list">
+        <li class="is-on"><b>Kanal suvi zatvordan kiradi</b><span>Kanal odatdagidek oqaveradi</span></li>
+        <li><b>400 metrlik kanal napor yig'adi</b><span>H — suv tushish balandligi</span></li>
+        <li><b>Suv turbinani aylantiradi</b><span>Ikki gorizontal turbina</span></li>
+        <li><b>Generator tok beradi</b><span>Transformator kuchlanishni oshiradi</span></li>
+        <li><b>Tok uylarga, suv kanalga</b><span>1 000 kVt ≈ 4 000 xonadon</span></li>
+      </ol>
+      <div class="viz__dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+  <div class="viz__marks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+</section>
+
+<!-- ============ 3. INSIDE: the plant on film, a word each ============ -->
+<section class="wall" aria-labelledby="wallH">
   <div class="wrap">
-    <header class="sec-head">
-      <h2 class="h2">Kanaldan olingan suv tok beradi va yana kanalga qaytadi</h2>
-      <p class="sec-head__note">P = 9,81 · Q · H · η, kVt</p>
-    </header>
-    <div class="how__grid">
-    <div class="how__film" aria-hidden="true">
-      <video class="how__v is-on" data-film="kanal" muted loop playsinline preload="none" width="1920" height="1080" data-poster="assets/film/kanal-sm.webp" data-src="assets/film/kanal.mp4" data-src-sm="assets/film/kanal-sm.mp4"></video>
-      <video class="how__v" data-film="zal" muted loop playsinline preload="none" width="1920" height="1080" data-poster="assets/film/zal-sm.webp" data-src="assets/film/zal.mp4" data-src-sm="assets/film/zal-sm.mp4"></video>
-      <video class="how__v" data-film="havza" muted loop playsinline preload="none" width="1920" height="1080" data-poster="assets/film/havza-sm.webp" data-src="assets/film/havza.mp4" data-src-sm="assets/film/havza-sm.mp4"></video>
-      <div class="how__meter"><i></i></div>
+    <h2 class="h2" id="wallH">Stansiya ichida</h2>
+    <div class="wall__grid">
+      <figure class="wall__item wall__item--big"><video muted loop playsinline preload="none" width="1920" height="1080" data-poster="assets/film/kran-sm.webp" data-src="assets/film/kran.mp4" data-src-sm="assets/film/kran-sm.mp4"></video><figcaption>Turbina zali</figcaption></figure>
+      <figure class="wall__item"><video muted loop playsinline preload="none" width="1920" height="1080" data-poster="assets/film/zal-sm.webp" data-src="assets/film/zal.mp4" data-src-sm="assets/film/zal-sm.mp4"></video><figcaption>Ikki gorizontal turbina</figcaption></figure>
+      <figure class="wall__item"><video muted loop playsinline preload="none" width="1920" height="1080" data-poster="assets/film/kirish-sm.webp" data-src="assets/film/kirish.mp4" data-src-sm="assets/film/kirish-sm.mp4"></video><figcaption>Turbinadan chiqqan suv</figcaption></figure>
+      <figure class="wall__item"><video muted loop playsinline preload="none" width="1920" height="1080" data-poster="assets/film/havza-sm.webp" data-src="assets/film/havza.mp4" data-src-sm="assets/film/havza-sm.mp4"></video><figcaption>Suv kanalga qaytadi</figcaption></figure>
     </div>
-    <ol class="steps">
-      <li class="step" data-film="kanal">
-        <img src="assets/steps/qadam-1.webp" srcset="assets/steps/qadam-1-xs.webp 400w, assets/steps/qadam-1.webp 720w" sizes="(max-width: 699px) 112px, (max-width: 1100px) 30vw, 230px" width="720" height="480" alt="G'ildirakli po'lat zatvor" loading="lazy" decoding="async">
-        <h3>Kanaldan suv olish</h3>
-        <p>Zatvorlar kanal oqimining bir qismini yangi o'zanga buradi, kanal odatdagidek ishlayveradi.</p>
-        <span class="step__tag">Q — suv sarfi, m³/s</span>
-      </li>
-      <li class="step" data-film="kanal">
-        <img src="assets/steps/qadam-2.webp" srcset="assets/steps/qadam-2-xs.webp 400w, assets/steps/qadam-2.webp 720w" sizes="(max-width: 699px) 112px, (max-width: 1100px) 30vw, 230px" width="720" height="480" alt="400 metrlik beton kanal" loading="lazy" decoding="async">
-        <h3>400 metrlik derivatsiya kanali</h3>
-        <p>Qiyaligi kamroq beton o'zan stansiya oldida napor yig'adi.</p>
-        <span class="step__tag">L = 400 m · H — napor, m</span>
-      </li>
-      <li class="step" data-film="zal">
-        <img src="assets/steps/qadam-3.webp" srcset="assets/steps/qadam-3-xs.webp 400w, assets/steps/qadam-3.webp 720w" sizes="(max-width: 699px) 112px, (max-width: 1100px) 30vw, 230px" width="720" height="480" alt="Ikki gorizontal turbina montaji" loading="lazy" decoding="async">
-        <h3>Ikki gorizontal turbina</h3>
-        <p>Oqim ikki gorizontal turbinani aylantiradi.</p>
-        <span class="step__tag">η ≈ 0,80 — agregat FIK</span>
-      </li>
-      <li class="step" data-film="zal">
-        <img src="assets/steps/qadam-4.webp" srcset="assets/steps/qadam-4-xs.webp 400w, assets/steps/qadam-4.webp 720w" sizes="(max-width: 699px) 112px, (max-width: 1100px) 30vw, 230px" width="720" height="480" alt="Stansiya binosi va ko'prik krani" loading="lazy" decoding="async">
-        <h3>Generator va transformator</h3>
-        <p>Generator aylanishni tokka aylantiradi, transformator kuchlanishni ko'taradi.</p>
-        <span class="step__tag">P = 9,81 · Q · H · η, kVt</span>
-      </li>
-      <li class="step" data-film="havza">
-        <img src="assets/steps/qadam-5.webp" srcset="assets/steps/qadam-5-xs.webp 400w, assets/steps/qadam-5.webp 720w" sizes="(max-width: 699px) 112px, (max-width: 1100px) 30vw, 230px" width="720" height="480" alt="Stansiya va elektr uzatish liniyasi" loading="lazy" decoding="async">
-        <h3>Suv qaytadi, tok tarmoqqa ketadi</h3>
-        <p>Sug'orish uchun bir tomchi ham yo'qolmaydi.</p>
-        <span class="step__tag">kVt·soat — yillik ishlab chiqarish</span>
-      </li>
-    </ol>
-    </div>
-    <p class="how__src">Suratlar va videolar: Baliqchi GES, 2025–2026-yillar.</p>
   </div>
 </section>
 
@@ -206,7 +274,8 @@
       <article class="plant plant--live">
         <div class="plant__visual">
           <img class="plant__photo" src="assets/real/ulugnor-turbina.webp" width="740" height="416" alt="Ulug'nor GES gidroagregati stansiya zalida, ochilish kuni" loading="lazy" decoding="async">
-          <span class="tag tag--real">Haqiqiy surat · 2024-yil avgust</span>
+          <video class="plant__film" muted loop playsinline preload="none" width="1920" height="1080" data-src="assets/film/ulugnor.mp4" data-src-sm="assets/film/ulugnor-sm.mp4"></video>
+          <span class="tag tag--real">Ulug'nor GES · 2024-yil avgust</span>
         </div>
         <div class="plant__body">
           <span class="pill pill--live"><i></i>Ishlab turibdi</span>
@@ -264,7 +333,6 @@
         <div class="eco__bar" aria-hidden="true"><i style="--w:44%"></i><i style="--w:56%"></i></div>
         <div class="eco__split"><span>Ulug'nor 4 000 t</span><span>Baliqchi 6 700 t</span></div>
       </div>
-      <p class="eco__note">Hisob: har kVt·soat uchun 0,77 kg CO₂ va 0,4 kg ko'mir. Baliqchi GES ko'rsatkichlari ishga tushgandan keyingi rejali qiymatlar.</p>
     </div>
 
     <figure class="pres" data-i18n="hero.quote"><img class="pres__photo" src="assets/president/mirziyoyev-2025-12-05-sm.webp" srcset="assets/president/mirziyoyev-2025-12-05-sm.webp 300w, assets/president/mirziyoyev-2025-12-05.webp 600w" sizes="(max-width: 620px) 84px, 160px" width="600" height="750" alt="Prezident Shavkat Mirziyoyev «Barqaror energetika» anjumanida nutq so'zlamoqda, 5-dekabr 2025" loading="lazy" decoding="async"><blockquote class="pres__q"><p>Tadbirkorlarimiz ham suv resurslaridan unumli foydalanib, bu yil 40 megavattli kichik va mikro GESlar qurdilar. <strong>Natijada 120 million kilovatt-soat elektr energiyasi ishlab chiqarildi va ular qoʻshimcha daromad manbaiga ega boʻlishdi.</strong></p></blockquote><figcaption class="pres__by"><b>Shavkat Mirziyoyev</b><span>O'zbekiston Respublikasi Prezidenti</span><small>«Barqaror energetika» anjumanidagi nutq, 5-dekabr 2025 · <a href="https://president.uz/oz/lists/view/8751" target="_blank" rel="noopener">president.uz</a></small></figcaption></figure>

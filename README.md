@@ -23,8 +23,9 @@ hisob-kitob → aloqa → savollar va yangiliklar. Tillar: o'zbekcha, ruscha, in
 
 Hokimga ko'rsatish uchun. Bosh ekran endi butun eni bo'ylab Baliqchi GES kanali videosi (Google Flow, Veo/Omni,
 haqiqiy kadrdan; beton qiyalikdagi yozuv va axlat Nano Banana bilan tozalangan, bino o'zgartirilmagan).
-«Qanday ishlaydi» kompyuterda: chapda yopishqoq video kadr (kanal → turbina zali → havza), o'ngda 5 qadam;
-o'rtadagi qadam videoni tanlaydi. Telefonda avvalgi ixcham ro'yxat. Fayllar: `assets/film/` (1080p ≈ 2–3 MB,
+«Qanday ishlaydi» (16.12 kech): matn o'rniga animatsion SVG sxema — sahifa surilganda kamera suv yo'li bo'ylab yuradi
+(kanal → zatvor → napor H → turbina aylanadi → generator → LEP → uylar yonadi, suv kanalga qaytadi), har bosqichda 1 qator.
+«Stansiya ichida»: 4 ta qisqa video (kran, turbinalar, chiqish, havza); Ulug'nor kartasida generator videosi. Fayllar: `assets/film/` (1080p ≈ 2–3 MB,
 telefon ≈ 0,5–1 MB, oxiri boshiga xfade bilan ulangan aylanma).
 
 ## Texnik qarorlar
