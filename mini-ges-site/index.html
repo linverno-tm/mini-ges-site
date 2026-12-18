@@ -13,8 +13,8 @@
 <link rel="alternate" hreflang="en" href="%SITE_URL%en/">
 <link rel="alternate" hreflang="zh" href="%SITE_URL%zh/">
 <link rel="alternate" hreflang="x-default" href="%SITE_URL%">
-<meta name="theme-color" content="#06223A">
-<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0B2228">
+<meta name="color-scheme" content="light dark">
 
 <!-- social sharing -->
 <meta property="og:type" content="website">
@@ -35,7 +35,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="assets/film/kanal-xs.webp" imagesrcset="assets/film/kanal-xs.webp 750w, assets/film/kanal-sm.webp 960w, assets/film/kanal.webp 1920w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" href="assets/pro/hero-750.webp" imagesrcset="assets/pro/hero-750.webp 750w, assets/pro/hero-1200.webp 1200w, assets/pro/hero-1920.webp 1920w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/unbounded-latin.woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
 <script src="js/boot.js"></script>
 
@@ -73,11 +74,11 @@
       <span>MINI GES</span>
     </a>
     <nav class="nav__links" aria-label="Asosiy menyu">
+      <a href="#yollar">Xizmat</a>
       <a href="#how">Qanday ishlaydi</a>
       <a href="#projects">Loyihalar</a>
-      <a href="#yilnoma">Yilnoma</a>
       <a href="#calc">Hisob-kitob</a>
-      <a href="#contact">Aloqa</a>
+      <a href="#faq">Savollar</a>
     </nav>
     <div class="nav__right">
       <div class="lang" role="group" aria-label="Til"><a href="./" hreflang="uz" lang="uz" aria-current="page">UZ</a><a href="ru/" hreflang="ru" lang="ru">RU</a><a href="en/" hreflang="en" lang="en">EN</a><a href="zh/" hreflang="zh" lang="zh">中文</a></div>
@@ -90,11 +91,11 @@
 
 <div class="mmenu" id="mobileMenu" hidden>
   <nav class="mmenu__links" aria-label="Mobil menyu">
+    <a href="#yollar">Xizmat</a>
     <a href="#how">Qanday ishlaydi</a>
     <a href="#projects">Loyihalar</a>
-    <a href="#yilnoma">Yilnoma</a>
     <a href="#calc">Hisob-kitob</a>
-    <a href="#contact">Aloqa</a>
+    <a href="#faq">Savollar</a>
   </nav>
   <div class="mmenu__foot">
     <div class="lang" role="group" aria-label="Til"><a href="./" hreflang="uz" lang="uz" aria-current="page">UZ</a><a href="ru/" hreflang="ru" lang="ru">RU</a><a href="en/" hreflang="en" lang="en">EN</a><a href="zh/" hreflang="zh" lang="zh">中文</a></div>
@@ -105,159 +106,91 @@
 
 <main id="top" tabindex="-1">
 
-<!-- ============ 1. HERO: a real plant, then the offer and three facts ============ -->
-<section class="hero" id="hero">
-  <div class="hero__stage">
-    <figure class="hero__media">
-      <img class="hero__poster" src="assets/film/kanal-xs.webp" srcset="assets/film/kanal-xs.webp 750w, assets/film/kanal-sm.webp 960w, assets/film/kanal.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Andijon kanali, Baliqchi GES binosi va elektr uzatish liniyasi" fetchpriority="high">
-      <video class="hero__film" muted loop playsinline preload="none" width="1920" height="1080" data-src="assets/film/kanal.mp4" data-src-sm="assets/film/kanal-sm.mp4"></video>
-      <button class="hero__play" type="button"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Videoni ko'rish</span></button>
-      <figcaption class="tag">Baliqchi GES, Andijon kanali</figcaption>
-    </figure>
-    <div class="wrap hero__copy">
-      <h1 class="hero__title" data-i18n="hero.title">O'z yeringizdagi suvdan elektr ishlab chiqaring</h1>
-      <p class="hero__lead">Kanal bo'yida mini-GES loyihalaymiz, quramiz va kalitini topshiramiz.</p>
-      <div class="hero__ctas">
-        <a class="btn btn--main" href="#contact"><span>Loyihani hisoblatish</span></a>
-        <a class="btn btn--line" href="#how"><span>Qanday ishlaydi</span></a>
-      </div>
+<!-- ============ 1. HERO: the real plant, the offer, two ways in, the meter (18.12) ============ -->
+<section class="hero" id="hero" aria-labelledby="heroH">
+  <figure class="hero__media">
+    <img class="hero__poster" src="assets/pro/hero-750.webp" srcset="assets/pro/hero-750.webp 750w, assets/pro/hero-1200.webp 1200w, assets/pro/hero-1920.webp 1920w" sizes="100vw" width="1920" height="1080" alt="Baliqchi GES: turbinadan chiqqan suv havzadan kanalga qaytmoqda, orqada stansiya binosi" fetchpriority="high">
+    <figcaption class="tag tag--real">Baliqchi GES, Andijon kanali</figcaption>
+  </figure>
+  <div class="wrap hero__copy">
+    <h1 class="hero__title" id="heroH" data-i18n="hero.title">Kanal suvidan o'z elektringiz</h1>
+    <p class="hero__lead">Sug'orish kanali bo'yida mini-GES loyihalaymiz, quramiz va kalitini topshiramiz. Ikki stansiyamiz Andijonda ishlab turibdi.</p>
+    <div class="hero__ctas">
+      <a class="btn btn--main" href="#contact" data-path="Kanal"><span>Joyimni baholatish</span></a>
+      <a class="btn btn--line" href="#how"><span>Qanday ishlaydi</span></a>
     </div>
   </div>
-  <div class="wrap">
-    <ul class="facts">
-      <li class="fact">
-        <span class="fact__name">Ulug'nor GES</span>
-        <b class="fact__num">600 kVt</b>
-        <span class="pill pill--live"><i></i>Ishlab turibdi</span>
-      </li>
-      <li class="fact">
-        <span class="fact__name">Baliqchi GES</span>
-        <b class="fact__num">1 000 kVt</b>
-        <span class="pill pill--live"><i></i>Ishlab turibdi</span>
-      </li>
-      <li class="fact fact--count">
-        <span class="fact__name">Ulug'nor GES ishga tushganidan beri</span>
-        <b class="fact__num"><span data-live-kwh>11 600 000</span> <small>kVt·soat</small></b>
-      </li>
+  <div class="wrap hero__base">
+    <ul class="ways">
+      <li><a class="way" href="#yollar" data-path="Kanal"><b>GES qurdirish</b><span>Kanal yoki suv manbai bo'yida: o'lchovdan servisgacha</span></a></li>
+      <li><a class="way" href="#yollar-sotib" data-path="Tayyor GES"><b>Tayyor GES sotib olish</b><span>Ishlab turgan stansiya bo'yicha so'rov</span></a></li>
     </ul>
+    <div class="meter" role="group" aria-label="Ulug'nor GES ishga tushganidan beri ishlab chiqargan energiya (taxminiy)">
+      <span class="meter__cap">Ulug'nor GES 2024-yil avgustdan beri ishlab chiqardi, taxminan</span>
+      <span class="meter__val"><b class="drum" data-live-kwh>11 600 000</b> <span>kVt·soat</span></span>
+    </div>
   </div>
 </section>
 
-<!-- ============ 2. HOW: one animated schematic, the camera follows the water ============ -->
-<section class="viz" id="how" aria-labelledby="vizH">
-  <div class="viz__pin">
-    <div class="wrap viz__head">
-      <h2 class="h2" id="vizH">Suv qanday tokka aylanadi</h2>
-    </div>
-    <div class="viz__stage">
-      <svg class="viz__svg" viewBox="0 0 1200 600" role="img" aria-label="Mini-GES sxemasi: kanal suvi zatvordan derivatsiya kanaliga kiradi, stansiyada turbinani aylantiradi, generator tok beradi, tok uylarga ketadi, suv kanalga qaytadi">
-        <defs>
-          <linearGradient id="vzWater" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4FB6E8"/><stop offset="1" stop-color="#1F6FA8"/></linearGradient>
-          <linearGradient id="vzEarth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A3B4A"/><stop offset="1" stop-color="#16232F"/></linearGradient>
-          <radialGradient id="vzGlow"><stop offset="0" stop-color="#FFD25A" stop-opacity=".9"/><stop offset="1" stop-color="#FFD25A" stop-opacity="0"/></radialGradient>
-        </defs>
-        <g class="viz__cam">
-          <!-- ground -->
-          <path class="vz-earth" d="M0 218 H250 V226 H640 V250 C640 250 600 250 600 300 V470 H1200 V600 H0 Z" fill="url(#vzEarth)"/>
-          <path d="M0 218 H250" class="vz-edge"/><path d="M272 226 H600" class="vz-edge"/><path d="M860 470 H1200" class="vz-edge"/>
-
-          <!-- 1 canal + gate -->
-          <g class="vz-part" data-s="1">
-            <rect x="0" y="168" width="250" height="50" fill="url(#vzWater)"/>
-            <path class="vz-flow" d="M10 186 H240 M30 202 H230"/>
-            <g class="vz-gate">
-              <rect x="250" y="112" width="22" height="70" rx="2" fill="#7D8A96"/>
-              <rect x="246" y="104" width="30" height="10" rx="2" fill="#9AA7B3"/>
-              <circle cx="261" cy="128" r="7" fill="#D64545"/><circle cx="261" cy="160" r="7" fill="#D64545"/>
-            </g>
-            <text class="vz-n" x="120" y="150">1</text>
-          </g>
-
-          <!-- 2 derivation channel + head -->
-          <g class="vz-part" data-s="2">
-            <path d="M272 176 L640 188 V226 H272 Z" fill="url(#vzWater)"/>
-            <path class="vz-flow" d="M285 192 L630 202 M300 210 L620 216"/>
-            <g class="vz-head">
-              <path d="M560 188 V448" class="vz-dim"/>
-              <path d="M552 196 L560 186 L568 196 M552 440 L560 450 L568 440" class="vz-dim"/>
-              <text x="576" y="330" class="vz-h">H</text>
-            </g>
-            <text class="vz-n" x="430" y="160">2</text>
-          </g>
-
-          <!-- 3 station, penstock, turbine -->
-          <g class="vz-part" data-s="3">
-            <path d="M640 188 V226 C640 300 700 330 700 380 V420 H676 V384 C676 344 616 314 616 250 V226" fill="url(#vzWater)" opacity=".95"/>
-            <path class="vz-flow vz-flow--fast" d="M628 200 C628 300 690 330 690 400"/>
-            <rect x="600" y="120" width="260" height="350" rx="4" class="vz-house"/>
-            <path d="M592 124 L730 72 L868 124" class="vz-roof"/>
-            <g class="vz-turbine" transform="translate(720 410)">
-              <circle r="42" class="vz-ring"/>
-              <g class="vz-rotor">
-                <path d="M0 -34 C10 -18 10 -8 0 0 C-6 -10 -8 -22 0 -34Z M0 34 C-10 18 -10 8 0 0 C6 10 8 22 0 34Z M-34 0 C-18 -10 -8 -10 0 0 C-10 6 -22 8 -34 0Z M34 0 C18 10 8 10 0 0 C10 -6 22 -8 34 0Z" fill="#7CC6F0"/>
-                <circle r="7" fill="#E8F4FC"/>
-              </g>
-            </g>
-            <text class="vz-n" x="660" y="160">3</text>
-          </g>
-
-          <!-- 4 generator, transformer, line -->
-          <g class="vz-part" data-s="4">
-            <rect x="762" y="405" width="40" height="10" fill="#9AA7B3"/>
-            <g class="vz-gen">
-              <rect x="800" y="378" width="48" height="64" rx="6" fill="#2E6FD0"/>
-              <path d="M824 392 L816 412 H828 L820 430" class="vz-bolt"/>
-            </g>
-            <path class="vz-wire" d="M824 378 V180 H930 V200"/>
-            <path class="vz-pulse" d="M824 378 V180 H930 V200"/>
-            <g class="vz-tr"><rect x="905" y="200" width="50" height="58" rx="4" fill="#5B6B79"/><path d="M915 214 H945 M915 228 H945 M915 242 H945" class="vz-coil"/></g>
-            <text class="vz-n" x="880" y="160">4</text>
-          </g>
-
-          <!-- 5 power to homes, water back to the canal -->
-          <g class="vz-part" data-s="5">
-            <path d="M860 430 H1200 V470 H860 Z" fill="url(#vzWater)"/>
-            <path class="vz-flow" d="M870 446 H1190 M900 460 H1180"/>
-            <path d="M776 420 H860 V470 H776 Z" fill="url(#vzWater)" opacity=".9"/>
-            <path class="vz-flow vz-flow--fast" d="M770 440 H860"/>
-            <g class="vz-pylon"><path d="M1020 330 L1040 140 L1060 330 M1026 270 H1054 M1031 220 H1049 M1012 160 H1068 M1036 186 H1044" /></g>
-            <path class="vz-wire" d="M955 214 C990 214 1000 160 1012 160 M1068 160 C1090 160 1110 200 1130 226"/>
-            <path class="vz-pulse" d="M955 214 C990 214 1000 160 1012 160 M1068 160 C1090 160 1110 200 1130 226"/>
-            <g class="vz-homes">
-              <path d="M1100 300 V250 L1130 226 L1160 250 V300 Z" class="vz-home"/>
-              <path d="M1150 330 V290 L1172 272 L1194 290 V330 Z" class="vz-home"/>
-              <rect x="1112" y="262" width="14" height="14" class="vz-win"/><rect x="1136" y="262" width="14" height="14" class="vz-win"/>
-              <rect x="1160" y="298" width="12" height="12" class="vz-win"/><rect x="1178" y="298" width="10" height="12" class="vz-win"/>
-              <circle cx="1130" cy="270" r="60" fill="url(#vzGlow)" class="vz-glow"/>
-            </g>
-            <text class="vz-n" x="1100" y="200">5</text>
-          </g>
-        </g>
-      </svg>
-    </div>
-    <div class="wrap viz__caps" aria-live="polite">
-      <ol class="viz__list">
-        <li class="is-on"><b>Kanal suvi zatvordan kiradi</b><span>Kanal odatdagidek oqaveradi</span></li>
-        <li><b>400 metrlik kanal napor yig'adi</b><span>H — suv tushish balandligi</span></li>
-        <li><b>Suv turbinani aylantiradi</b><span>Ikki gorizontal turbina</span></li>
-        <li><b>Generator tok beradi</b><span>Transformator kuchlanishni oshiradi</span></li>
-        <li><b>Tok uylarga, suv kanalga</b><span>1 000 kVt ≈ 4 000 xonadon</span></li>
-      </ol>
-      <div class="viz__dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    </div>
-  </div>
-  <div class="viz__marks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-</section>
-
-<!-- ============ 3. INSIDE: the plant on film, a word each ============ -->
-<section class="wall" aria-labelledby="wallH">
+<!-- ============ 2. TWO WAYS: build on your water, or buy a running plant ============ -->
+<section class="ways2" id="yollar" aria-labelledby="yollarH">
   <div class="wrap">
-    <h2 class="h2" id="wallH">Stansiya ichida</h2>
-    <div class="wall__grid">
-      <figure class="wall__item wall__item--big"><video muted loop playsinline preload="none" width="1920" height="1080" data-poster="assets/film/kran-sm.webp" data-src="assets/film/kran.mp4" data-src-sm="assets/film/kran-sm.mp4"></video><figcaption>Turbina zali</figcaption></figure>
-      <figure class="wall__item"><video muted loop playsinline preload="none" width="1920" height="1080" data-poster="assets/film/zal-sm.webp" data-src="assets/film/zal.mp4" data-src-sm="assets/film/zal-sm.mp4"></video><figcaption>Ikki gorizontal turbina</figcaption></figure>
-      <figure class="wall__item"><video muted loop playsinline preload="none" width="1920" height="1080" data-poster="assets/film/kirish-sm.webp" data-src="assets/film/kirish.mp4" data-src-sm="assets/film/kirish-sm.mp4"></video><figcaption>Turbinadan chiqqan suv</figcaption></figure>
-      <figure class="wall__item"><video muted loop playsinline preload="none" width="1920" height="1080" data-poster="assets/film/havza-sm.webp" data-src="assets/film/havza.mp4" data-src-sm="assets/film/havza-sm.mp4"></video><figcaption>Suv kanalga qaytadi</figcaption></figure>
+    <h2 class="h2" id="yollarH">GESga ikki yo'l bilan ega bo'lasiz</h2>
+    <div class="ways2__grid">
+      <article class="w2 w2--build">
+        <h3>Yeringizda GES qurib beramiz</h3>
+        <p class="w2__lead">O'lchovdan servisgacha hammasini bitta jamoa qiladi.</p>
+        <ol class="w2__steps">
+          <li>Joyga chiqib suv sarfi va balandlik farqini o'lchaymiz</li>
+          <li>Texnik-iqtisodiy hisob-kitob: quvvat, ishlab chiqarish, loyiha qiymati</li>
+          <li>Loyiha, qurilish va montaj</li>
+          <li>Ishga tushirish va servis</li>
+        </ol>
+        <a class="btn btn--main" href="#contact" data-path="Kanal"><span>Joyimni baholatish</span></a>
+      </article>
+      <article class="w2 w2--buy" id="yollar-sotib">
+        <figure class="w2__img">
+          <img src="assets/pro/turbinalar-1200.webp" srcset="assets/pro/turbinalar-750.webp 750w, assets/pro/turbinalar-1200.webp 1200w, assets/pro/turbinalar-1920.webp 1920w" sizes="(max-width: 900px) 100vw, 50vw" width="1920" height="1080" alt="Baliqchi GES: ikki gorizontal gidroagregat montaji" loading="lazy" decoding="async">
+          <figcaption class="tag tag--real">Baliqchi GES, gidroagregatlar montaji</figcaption>
+        </figure>
+        <h3>Ishlab turgan GES sotib olish</h3>
+        <p class="w2__lead">Daromad keltiradigan tayyor aktivga qiziqsangiz, so'rov qoldiring. Mavjud takliflar va shartlarni alohida tanishtiramiz.</p>
+        <a class="btn btn--line" href="#contact" data-path="Tayyor GES"><span>So'rov qoldirish</span></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 3. HOW: four film steps pinned while you scroll, a true cross-section below (18.12) ============
+     The films are AI visualisations made from photos of our plants — labelled as such. The water runs
+     level: a low-head plant, two horizontal turbines, no waterfall. -->
+<section class="how" id="how" aria-labelledby="howH">
+  <div class="how__pin">
+    <div class="how__media" aria-hidden="true">
+      <figure class="how__f is-on"><img src="assets/pro/viz-kanal.webp" alt="" width="1600" height="900" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="assets/pro/viz-kanal.mp4"></video></figure>
+      <figure class="how__f"><img src="assets/pro/viz-zatvor.webp" alt="" width="1600" height="900" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="assets/pro/viz-zatvor.mp4"></video></figure>
+      <figure class="how__f"><img src="assets/pro/viz-zal.webp" alt="" width="1600" height="900" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="assets/pro/viz-zal.mp4"></video></figure>
+      <figure class="how__f"><img src="assets/pro/viz-stansiya.webp" alt="" width="1600" height="900" loading="lazy" decoding="async"><video muted loop playsinline preload="none" data-src="assets/pro/viz-stansiya.mp4"></video></figure>
+    </div>
+    <p class="tag tag--ai how__tag">AI vizualizatsiya, obyekt suratlari asosida</p>
+    <div class="wrap how__in">
+      <h2 class="h2" id="howH">Suv qanday tokka aylanadi</h2>
+      <ol class="how__steps">
+        <li class="is-on"><span class="how__n">01</span><h3>Kanaldan suvning bir qismi ajraladi</h3><p>Yon kanal suvni deyarli tekis olib boradi va stansiya oldida suv sathi yig'iladi. Shu sathlar farqi — balandlik farqi, H.</p></li>
+        <li><span class="how__n">02</span><h3>Zatvor oqimni boshqaradi</h3><p>Suv panjara va zatvor orqali stansiyaga kiradi. Asosiy kanal odatdagidek oqishda davom etadi.</p></li>
+        <li><span class="how__n">03</span><h3>Suv gorizontal turbinadan o'tadi</h3><p>Past naporli stansiya: sharshara emas, katta suv oqimi ishlaydi. Turbina generatorni aylantiradi.</p></li>
+        <li><span class="how__n">04</span><h3>Tok tarmoqqa, suv kanalga</h3><p>Transformator kuchlanishni oshiradi, tok liniyaga yoki o'z iste'molingizga ketadi. Suv kanalga to'liq qaytadi.</p></li>
+      </ol>
+      <svg class="how__sec" viewBox="0 0 1000 130" role="img" aria-label="Kesim: suv kanaldan zatvor orqali gorizontal turbinaga deyarli tekis oqadi, keyin kanalga qaytadi; tok liniyaga ketadi">
+        <path class="sec__ground" d="M0 96 H1000"/>
+        <path class="sec__water" d="M0 54 H300 C330 54 350 56 380 58 H540 L560 66 H640 C700 68 760 72 1000 74"/>
+        <path class="sec__flow" d="M0 54 H300 C330 54 350 56 380 58 H540 L560 66 H640 C700 68 760 72 1000 74"/>
+        <rect class="sec__gate" x="372" y="30" width="8" height="40" rx="1"/>
+        <g class="sec__turb"><circle cx="560" cy="64" r="15"/><path d="M548 64h24M560 52v24"/></g>
+        <path class="sec__line" d="M560 49 V22 H760 l30 -14 30 14 H1000"/>
+        <g class="sec__dots"><circle cx="120" cy="54" r="5"/><circle cx="376" cy="58" r="5"/><circle cx="560" cy="64" r="5"/><circle cx="790" cy="8" r="5"/></g>
+        <g class="sec__lbl"><text x="120" y="122">Kanal</text><text x="376" y="122">Zatvor</text><text x="560" y="122">Turbina</text><text x="790" y="122">Tarmoq</text></g>
+      </svg>
     </div>
   </div>
 </section>
@@ -266,15 +199,14 @@
 <section class="projects" id="projects">
   <div class="wrap">
     <header class="projects__head">
-      <h2 class="h2">Ikki obyekt, bitta oila</h2>
+      <h2 class="h2">Ikki stansiya ishlab turibdi</h2>
       <p>Ikkalasini ham noldan o'zimiz loyihalab qurganmiz.</p>
     </header>
 
     <div class="plants">
       <article class="plant plant--live">
         <div class="plant__visual">
-          <img class="plant__photo" src="assets/real/ulugnor-turbina.webp" width="740" height="416" alt="Ulug'nor GES gidroagregati stansiya zalida, ochilish kuni" loading="lazy" decoding="async">
-          <video class="plant__film" muted loop playsinline preload="none" width="1920" height="1080" data-src="assets/film/ulugnor.mp4" data-src-sm="assets/film/ulugnor-sm.mp4"></video>
+          <img class="plant__photo" src="assets/pro/ulugnor-1200.webp" srcset="assets/pro/ulugnor-750.webp 750w, assets/pro/ulugnor-1200.webp 1200w" sizes="(max-width: 900px) 100vw, 50vw" width="1200" height="980" alt="Ulug'nor GES gidroagregati stansiya zalida, ochilish kuni" loading="lazy" decoding="async">
           <span class="tag tag--real">Ulug'nor GES · 2024-yil avgust</span>
         </div>
         <div class="plant__body">
@@ -282,7 +214,7 @@
           <h3>Ulug'nor GES</h3>
           <p class="plant__lead">O'zbekistondagi birinchi xususiy mini-GESlardan biri.</p>
           <div class="live" role="group" aria-label="Ulug'nor GES ishga tushganidan beri ishlab chiqargan energiya (taxminiy)">
-            <span class="live__label">Ishga tushganidan beri ishlab chiqarildi</span>
+            <span class="live__label">Ishga tushganidan beri ishlab chiqarildi, taxminan</span>
             <span class="live__num"><b data-live-kwh>11 600 000</b> <span>kVt·soat</span></span>
             <span class="live__row"><span><b data-live-co2>8 400</b> t CO₂ chiqmadi</span><span><b data-live-coal>4 400</b> t ko'mir tejaldi</span></span>
           </div>
@@ -291,15 +223,15 @@
             <div><dt>Yiliga</dt><dd>5,2 mln kVt·soat</dd></div>
             <div><dt>Ishga tushgan</dt><dd>2024-yil avgust</dd></div>
             <div><dt>Loyiha qiymati</dt><dd>1 mln $</dd></div>
-            <div><dt>Yillik aylanma</dt><dd>5,2 mlrd so'm</dd></div>
-            <div><dt>Xonadonlar</dt><dd>~2 400</dd></div>
+            <div><dt>Yillik tushum*</dt><dd>5,2 mlrd so'm</dd></div>
+            <div><dt>Xonadonlar**</dt><dd>~2 400</dd></div>
           </dl>
         </div>
       </article>
 
       <article class="plant plant--new">
         <div class="plant__visual">
-          <img class="plant__photo" src="assets/film/havza-sm.webp" srcset="assets/film/havza-sm.webp 960w, assets/film/havza.webp 1920w" sizes="(max-width: 900px) 100vw, 50vw" width="1920" height="1080" alt="Baliqchi GES: turbinadan chiqqan suv havzadan kanalga qaytmoqda, orqada stansiya binosi" loading="lazy" decoding="async">
+          <img class="plant__photo" src="assets/pro/baliqchi-tayyor-1200.webp" srcset="assets/pro/baliqchi-tayyor-750.webp 750w, assets/pro/baliqchi-tayyor-1200.webp 1200w, assets/pro/baliqchi-tayyor-1920.webp 1920w" sizes="(max-width: 900px) 100vw, 50vw" width="1920" height="1080" alt="Baliqchi GES binosi va zatvorlar, kanal tomondan" loading="lazy" decoding="async">
           <span class="tag tag--real">Baliqchi GES · 2026-yil oktyabr</span>
         </div>
         <div class="plant__body">
@@ -311,12 +243,13 @@
             <div><dt>Yiliga</dt><dd>8,7 mln kVt·soat</dd></div>
             <div><dt>Hamkorlik</dt><dd>Xitoy</dd></div>
             <div><dt>Loyiha qiymati</dt><dd>2,5 mln $</dd></div>
-            <div><dt>Yillik aylanma</dt><dd>8,7 mlrd so'm</dd></div>
-            <div><dt>Xonadonlar</dt><dd>~4 000</dd></div>
+            <div><dt>Yillik tushum*</dt><dd>8,7 mlrd so'm</dd></div>
+            <div><dt>Xonadonlar**</dt><dd>~4 000</dd></div>
           </dl>
         </div>
       </article>
     </div>
+    <p class="plants__note">* Yillik tushum: yillik ishlab chiqarish × 1 000 so'm/kVt·soat (tarmoqqa sotish narxi). Bu sof foyda emas: ekspluatatsiya, soliq va kredit xarajatlari ayrilmagan.<br>** Bir xonadon yiliga 2 200 kVt·soat ishlatadi deb hisoblangan.</p>
 
     <!-- yearly effect of both plants: one bar per figure, split by plant -->
     <div class="eco">
@@ -376,13 +309,15 @@
       <div class="calc__form" id="calcForm" role="group" aria-label="Hisob-kitob parametrlari">
         <div class="field-r">
           <div class="field-r__top"><label for="inQ">Suv sarfi, Q</label><output id="outQ" for="inQ">3,0 m³/s</output></div>
-          <input type="range" id="inQ" min="0.1" max="10" step="0.1" value="3">
+          <input type="range" id="inQ" min="0.1" max="10" step="0.1" value="3" aria-describedby="hintQ">
           <div class="field-r__scale" aria-hidden="true"><span>0,1</span><span>soy</span><span>kanal</span><span>daryo</span><span>10</span></div>
+          <p class="field-r__hint" id="hintQ">Kanaldan har soniyada o'tadigan suv hajmi. Bilmasangiz, o'lchovda aniqlaymiz.</p>
         </div>
         <div class="field-r">
           <div class="field-r__top"><label for="inH">Balandlik farqi, H</label><output id="outH" for="inH">6 m</output></div>
-          <input type="range" id="inH" min="1" max="30" step="0.5" value="6">
+          <input type="range" id="inH" min="1" max="30" step="0.5" value="6" aria-describedby="hintH">
           <div class="field-r__scale" aria-hidden="true"><span>1 m</span><span>kichik kanal</span><span>katta kanal</span><span>30 m</span></div>
+          <p class="field-r__hint" id="hintH">Suv kiradigan va chiqadigan sathlar orasidagi farq (netto napor).</p>
         </div>
         <div class="field-t">
           <label for="inT">Elektr narxi, so'm / kVt·soat</label>
@@ -393,7 +328,7 @@
             <button type="button" class="tariff" data-t="1900"><b>1 900</b><span>5 001–10 000 kVt·s</span></button>
             <button type="button" class="tariff" data-t="2200"><b>2 200</b><span>10 001+ kVt·s</span></button>
           </div>
-          <input type="number" id="inT" min="0" step="50" value="1000" inputmode="numeric">
+          <input type="number" id="inT" min="0" max="10000" step="50" value="1000" inputmode="numeric">
           <p class="field-t__src">1 000 so'm: bizning obyektlar hisobidagi tarmoqqa sotish narxi. Qolganlari: tokni o'zingiz ishlatsangiz tejaladigan narx (het.uz, maishiy tariflar, 2026-yil 1-iyundan). Narxni qo'lda ham kiritishingiz mumkin.</p>
         </div>
       </div>
@@ -416,12 +351,13 @@
         <div class="calc__big"><b id="rP">0</b><span>kVt quvvat</span></div>
         <div class="results">
           <div><span>Yiliga ishlab chiqarish</span><b><em id="rE">0</em> kVt·soat</b></div>
-          <div><span>Taxminiy yillik daromad</span><b><em id="rR">0</em> mln so'm</b></div>
+          <div><span id="rRl">Tarmoqqa sotishdan yillik tushum (yalpi)</span><b><em id="rR">0</em> mln so'm</b></div>
           <div><span>Ta'minlanadigan xonadon</span><b><em id="rHh">0</em> ta</b></div>
           <div><span>Oldi olingan CO₂</span><b><em id="rC">0</em> t/yil</b></div>
           <div><span>Taxminiy loyiha qiymati</span><b><em id="rCap">0</em></b></div>
-          <div><span>Qoplash muddati</span><b><em id="rPay">0</em></b></div>
+          <div><span>Oddiy qoplash muddati (xarajatlarsiz)</span><b><em id="rPay">0</em></b></div>
         </div>
+        <p class="calc__warn">Dastlabki hisob. Yakuniy qiymat gidrologik o'lchov va muhandislik baholashidan keyin tasdiqlanadi.</p>
         <button type="button" class="btn btn--main btn--wide" id="calcSend"><span>Shu hisob bilan murojaat qilish</span></button>
         <p class="calc__assume">Hisobda: FIK η = 0,80 · yillik yuklama 90% (bizning obyektlarda ~99%) · xonadon 2 200 kVt·soat/yil · CO₂ 0,77 kg/kVt·soat · loyiha qiymati 1 700–2 500 $/kVt (bizning obyektlar) · 1 $ ≈ 12 700 so'm</p>
       </div>
@@ -429,7 +365,50 @@
   </div>
 </section>
 
-<!-- ============ 7. CONTACT: the current reaches you ============ -->
+<!-- ============ 7. ANSWERS ============ -->
+<section class="faqs" aria-labelledby="faqH">
+  <div class="wrap">
+    <div class="faq" id="faq">
+      <h2 class="h2" id="faqH">Ko'p so'raladigan savollar</h2>
+      <div class="acc">
+        <details class="acc__item">
+          <summary>Mini-GES qurish uchun nima kerak?</summary>
+          <p>Yil davomida oqadigan suv manbai (ko'pincha sug'orish kanali) va uning yonida derivatsiya kanali qazish uchun joy. Biz kanal bo'yida o'zan qazib, kerakli balandlik farqini hosil qilamiz. Joyingiz mos keladimi-yo'qmi, mutaxassis o'lchovdan keyin aniq aytadi.</p>
+        </details>
+        <details class="acc__item">
+          <summary>Joyga chiqib o'lchash qanday o'tadi?</summary>
+          <p>Mutaxassis suv manbai yoniga borib, suv sarfi va balandlik farqini o'lchaydi, joyni ko'zdan kechiradi. Shu o'lchov asosida texnik-iqtisodiy hisob-kitob tayyorlanadi.</p>
+        </details>
+        <details class="acc__item">
+          <summary>Qanday hujjatlar kerak bo'ladi?</summary>
+          <p>Ro'yxat obyekt, yer va tarmoqqa ulanish turiga bog'liq. Kerakli hujjatlar ro'yxatini texnik-iqtisodiy hisob-kitob bosqichida beramiz.</p>
+        </details>
+        <details class="acc__item">
+          <summary>Qancha quvvat olish mumkin?</summary>
+          <p>Quvvat suv sarfi va naporga bog'liq: P = 9,81 × Q × H × η. Yuqoridagi kalkulyator taxminiy raqamni ko'rsatadi, aniq qiymat joyidagi o'lchovdan keyin chiqadi.</p>
+        </details>
+        <details class="acc__item">
+          <summary>Narxi qancha turadi?</summary>
+          <p>Har bir obyekt alohida hisoblanadi: quvvat, derivatsiya kanali uzunligi, uskuna turi va qurilish hajmiga qarab. Texnik-iqtisodiy hisob-kitobda loyiha qiymati va qoplash muddatini yozma ko'rinishda beramiz. Mo'ljal uchun: bizning obyektlarda 1 kVt quvvat taxminan 1 700–2 500 $ turdi (Ulug'nor GES, 600 kVt: 1 mln $; Baliqchi GES, 1 000 kVt: 2,5 mln $).</p>
+        </details>
+        <details class="acc__item">
+          <summary>Ishlab chiqarilgan tokni nima qilaman?</summary>
+          <p>O'z korxonangiz yoki xo'jaligingiz ehtiyojiga ishlatishingiz yoki elektr tarmog'iga sotishingiz mumkin. Ulanish hujjatlarini rasmiylashtirishda yordam beramiz.</p>
+        </details>
+        <details class="acc__item">
+          <summary>Suv kamaygan mavsumda nima bo'ladi?</summary>
+          <p>Mavsumiy o'zgarish hisob-kitobga oldindan kiritiladi. Yillik ishlab chiqarish eng yuqori oqim bo'yicha emas, o'rtacha oqim bo'yicha baholanadi.</p>
+        </details>
+        <details class="acc__item">
+          <summary>Ishga tushgandan keyin kim xizmat ko'rsatadi?</summary>
+          <p>Biz. Stansiyani sozlaymiz, xodimlaringizni o'qitamiz va keyingi texnik xizmatni ham o'z zimmamizga olamiz.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. CONTACT: the current reaches you ============ -->
 <section class="contact" id="contact">
   <div class="wrap contact__grid">
     <div class="contact__left">
@@ -469,9 +448,9 @@
 
     <form class="lead" id="leadForm" novalidate>
       <fieldset class="offers">
-        <legend class="lead__h">GESga ikki yo'l bilan ega bo'lasiz</legend>
+        <legend class="lead__h">Nima bilan murojaat qilyapsiz?</legend>
         <input type="radio" name="source" id="sCanal" value="Kanal" checked><label class="offer" for="sCanal"><b>Yeringizda GES qurib beramiz</b><span>O'lchovdan servisgacha hammasini bitta jamoa qiladi.</span></label>
-        <input type="radio" name="source" id="sBuy" value="Tayyor GES"><label class="offer" for="sBuy"><b>Tayyor GES sotib oling</b><span>Ishlab turgan, hujjatlari tayyor stansiya: daromad keltiruvchi aktiv.</span></label>
+        <input type="radio" name="source" id="sBuy" value="Tayyor GES"><label class="offer" for="sBuy"><b>Tayyor GES sotib olish</b><span>Ishlab turgan stansiya bo'yicha so'rov: mavjud takliflar va shartlarni tanishtiramiz.</span></label>
       </fieldset>
       <div class="lead__row">
         <div class="fl">
@@ -525,35 +504,6 @@
 <!-- ============ FOOTER: answers, industry news, links ============ -->
 <footer class="foot">
   <div class="wrap foot__grid">
-    <section class="faq" id="faq" aria-labelledby="faqH">
-      <h2 class="foot__h" id="faqH">Ko'p so'raladigan savollar</h2>
-      <div class="acc">
-        <details class="acc__item">
-          <summary>Mini-GES qurish uchun nima kerak?</summary>
-          <p>Yil davomida oqadigan suv manbai (ko'pincha sug'orish kanali) va uning yonida derivatsiya kanali qazish uchun joy. Biz kanal bo'yida o'zan qazib, kerakli balandlik farqini hosil qilamiz. Joyingiz mos keladimi-yo'qmi, mutaxassis o'lchovdan keyin aniq aytadi.</p>
-        </details>
-        <details class="acc__item">
-          <summary>Qancha quvvat olish mumkin?</summary>
-          <p>Quvvat suv sarfi va naporga bog'liq: P = 9,81 × Q × H × η. Yuqoridagi kalkulyator taxminiy raqamni ko'rsatadi, aniq qiymat joyidagi o'lchovdan keyin chiqadi.</p>
-        </details>
-        <details class="acc__item">
-          <summary>Narxi qancha turadi?</summary>
-          <p>Har bir obyekt alohida hisoblanadi: quvvat, derivatsiya kanali uzunligi, uskuna turi va qurilish hajmiga qarab. Texnik-iqtisodiy hisob-kitobda loyiha qiymati va qoplash muddatini yozma ko'rinishda beramiz. Mo'ljal uchun: bizning obyektlarda 1 kVt quvvat taxminan 1 700–2 500 $ turdi (Ulug'nor GES, 600 kVt: 1 mln $; Baliqchi GES, 1 000 kVt: 2,5 mln $).</p>
-        </details>
-        <details class="acc__item">
-          <summary>Ishlab chiqarilgan tokni nima qilaman?</summary>
-          <p>O'z korxonangiz yoki xo'jaligingiz ehtiyojiga ishlatishingiz yoki elektr tarmog'iga sotishingiz mumkin. Ulanish hujjatlarini rasmiylashtirishda yordam beramiz.</p>
-        </details>
-        <details class="acc__item">
-          <summary>Suv kamaygan mavsumda nima bo'ladi?</summary>
-          <p>Mavsumiy o'zgarish hisob-kitobga oldindan kiritiladi. Yillik ishlab chiqarish eng yuqori oqim bo'yicha emas, o'rtacha oqim bo'yicha baholanadi.</p>
-        </details>
-        <details class="acc__item">
-          <summary>Ishga tushgandan keyin kim xizmat ko'rsatadi?</summary>
-          <p>Biz. Stansiyani sozlaymiz, xodimlaringizni o'qitamiz va keyingi texnik xizmatni ham o'z zimmamizga olamiz.</p>
-        </details>
-      </div>
-    </section>
 
     <section class="news" id="news" aria-labelledby="newsH">
       <h2 class="foot__h" id="newsH">Mini-GES bozorida nima gap</h2>
@@ -568,11 +518,12 @@
         <span>© 2026 MINI GES</span>
       </div>
       <nav class="foot__links" aria-label="Pastki menyu">
-        <a href="#how">Qanday ishlaydi</a><a href="#projects">Loyihalar</a><a href="#yilnoma">Yilnoma</a><a href="#calc">Hisob-kitob</a><a href="#contact">Aloqa</a>
+        <a href="#yollar">Xizmat</a><a href="#how">Qanday ishlaydi</a><a href="#projects">Loyihalar</a><a href="#yilnoma">Yilnoma</a><a href="#calc">Hisob-kitob</a><a href="#faq">Savollar</a><a href="#contact">Aloqa</a>
       </nav>
       <a class="round" href="#top" aria-label="Yuqoriga"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></a>
     </div>
   </div>
+  <p class="foot__mark" aria-hidden="true"><span>MINI GES</span></p>
 </footer>
 
 <a class="dock" href="#contact" aria-label="Ariza qoldirish"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Ariza qoldirish</span></a>

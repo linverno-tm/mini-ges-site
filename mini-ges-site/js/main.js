@@ -19,6 +19,7 @@ const L = {
     leadHello: "Assalomu alaykum! Mini-GES loyihasi bo'yicha ariza.", fName: 'Ism', fPhone: 'Telefon', fRegion: 'Hudud', fSource: "Yo'nalish", fMsg: 'Izoh',
     calcMsg: (q, h, p, e) => `Kalkulyator: Q = ${q} m³/s, H = ${h} m → taxminan ${p} kVt, ${e} kVt·soat/yil.`,
     uQ: ' m³/s', uH: ' m', usdM: ' mln $', usdK: ' ming $', yr: ' yil',
+    rSell: 'Tarmoqqa sotishdan yillik tushum (yalpi)', rSave: "O'zingiz ishlatsangiz yiliga tejaladi",
   },
   ru: {
     offline: 'Нет интернета — показана сохранённая версия', online: 'Интернет восстановлен',
@@ -27,6 +28,7 @@ const L = {
     leadHello: 'Здравствуйте! Заявка по проекту мини-ГЭС.', fName: 'Имя', fPhone: 'Телефон', fRegion: 'Регион', fSource: 'Направление', fMsg: 'Комментарий',
     calcMsg: (q, h, p, e) => `Калькулятор: Q = ${q} м³/с, H = ${h} м → примерно ${p} кВт, ${e} кВт·ч/год.`,
     uQ: ' м³/с', uH: ' м', usdM: ' млн $', usdK: ' тыс. $', yr: ' г.',
+    rSell: 'Выручка от продажи в сеть за год (валовая)', rSave: 'Экономия за год при собственном потреблении',
   },
   en: {
     offline: 'No internet — showing the saved version', online: 'Back online',
@@ -35,6 +37,7 @@ const L = {
     leadHello: 'Hello! An enquiry about a small hydropower project.', fName: 'Name', fPhone: 'Phone', fRegion: 'Region', fSource: 'Type', fMsg: 'Comment',
     calcMsg: (q, h, p, e) => `Calculator: Q = ${q} m³/s, H = ${h} m → about ${p} kW, ${e} kWh/year.`,
     uQ: ' m³/s', uH: ' m', usdM: ' mln $', usdK: 'k $', yr: ' yrs',
+    rSell: 'Gross yearly revenue from selling to the grid', rSave: 'Yearly saving if you use the power yourself',
   },
   zh: {
     offline: '无网络连接，显示已保存的版本', online: '网络已恢复',
@@ -43,6 +46,7 @@ const L = {
     leadHello: '您好！咨询小水电站项目。', fName: '姓名', fPhone: '电话', fRegion: '地区', fSource: '方向', fMsg: '备注',
     calcMsg: (q, h, p, e) => `测算：Q = ${q} m³/s，H = ${h} m → 约 ${p} 千瓦，${e} 千瓦时/年。`,
     uQ: ' m³/s', uH: ' m', usdM: ' 百万美元', usdK: ' 千美元', yr: ' 年',
+    rSell: '售电年收入（毛收入）', rSave: '自用每年节省电费',
   },
 }[LANG];
 
@@ -203,47 +207,38 @@ const L = {
     }
   }
 
-  // ------------------------------------------------------------------ "how" schematic (16.12)
-  // Five invisible markers scroll past the pinned drawing; the one crossing the middle picks the stage.
-  // Phones: the camera (a transform on one <g>) moves to the lit part. Wide screens: the whole drawing, others dim.
-  const viz = $('.viz');
-  if (viz) {
-    const caps = $$('.viz__list li', viz), dots = $$('.viz__dots i', viz), marks = $$('.viz__marks i', viz);
-    // centre x, centre y and width of the part each stage shows on a phone (drawing is 1200 x 600)
-    const VIEW = [[200, 200, 440], [440, 300, 520], [720, 320, 420], [880, 290, 440], [1020, 330, 440]];
-    const svg = $('.viz__svg', viz), FULL = [0, 0, 1200, 600];
-    let vb = FULL.slice(), anim = 0;
-    const setVb = (b) => { vb = b; svg.setAttribute('viewBox', b.map(n => n.toFixed(1)).join(' ')); };
-    const aim = (i) => {
-      const [cx, c0, w0] = VIEW[i], r = svg.clientHeight / Math.max(1, svg.clientWidth);
-      // wide screens: a wider shot of the same place, so the neighbours stay in view
-      const w = wide() ? Math.min(1200, w0 * 1.7) : w0, h = w * r, cy = wide() ? Math.min(c0, 600 - h / 2 + 40) : c0;
-      return [Math.max(0, Math.min(1200 - w, cx - w / 2)), cy - h / 2, w, h];
-    };
-    const fly = (to) => {
-      cancelAnimationFrame(anim);
-      if (reduced) return setVb(to);
-      const from = vb.slice(), t0 = performance.now(), D = 900;
-      const step = (t) => {
-        const k = Math.min(1, (t - t0) / D), e = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-        setVb(from.map((v, j) => v + (to[j] - v) * e));
-        if (k < 1) anim = requestAnimationFrame(step);
-      };
-      anim = requestAnimationFrame(step);
-    };
-    let cur = 0;
-    const show = (i) => {
-      cur = i;
-      viz.dataset.s = i + 1;
-      caps.forEach((c, k) => c.classList.toggle('is-on', k === i));
+  // ------------------------------------------------------------------ "how": four film steps (18.12)
+  // Wide screens: the section is tall, its picture stays pinned; scroll progress picks the step, the new film
+  // wipes in from below and only the current one plays. Phones: plain stacked cards with stills (CSS).
+  const how = $('.how');
+  if (how) {
+    const figs = $$('.how__f', how), steps = $$('.how__steps li', how), dots = $$('.sec__dots circle', how);
+    const films = figs.map(f => clip($('video', f)));
+    let cur = -1, onScreen = false;
+    const go = (i) => {
+      if (i === cur) return;
+      figs.forEach((f, k) => { f.classList.toggle('is-on', k === i); f.classList.toggle('was-on', k < i); });
+      steps.forEach((s, k) => s.classList.toggle('is-on', k === i));
       dots.forEach((d, k) => d.classList.toggle('is-on', k <= i));
-      fly(aim(i));
+      films.forEach((c, k) => (k === i && onScreen && wide() && !document.hidden ? c.play() : c.pause()));
+      cur = i;
     };
-    addEventListener('resize', () => { cancelAnimationFrame(anim); setVb(aim(cur)); });
-    show(0);
-    const mid = io((es) => es.forEach(e => { if (e.isIntersecting) show(marks.indexOf(e.target)); }), { rootMargin: '-50% 0px -50% 0px' });
-    marks.forEach(m => mid.observe(m));
+    const pick = () => {
+      if (!wide()) return go(0);
+      const r = how.getBoundingClientRect(), span = r.height - innerHeight;
+      go(Math.min(figs.length - 1, Math.floor(clamp(-r.top / Math.max(1, span), 0, 0.999) * figs.length)));
+    };
+    io(([e]) => { onScreen = e.isIntersecting; const c = cur; cur = -1; go(Math.max(0, c)); }, { threshold: .2 }).observe(how);
+    addEventListener('scroll', () => requestAnimationFrame(pick), { passive: true });
+    addEventListener('resize', pick, { passive: true });
+    pick();
   }
+
+  // ------------------------------------------------------------------ the two ways: a link that names one picks it in the form
+  $$('[data-path]').forEach((a) => a.addEventListener('click', () => {
+    const r = document.querySelector(`input[name="source"][value="${a.dataset.path}"]`);
+    if (r) r.checked = true;
+  }));
 
   // ------------------------------------------------------------------ "inside": each film plays only while on screen
   $$('.wall__item video, .plant__film').forEach(v => {
@@ -259,21 +254,43 @@ const L = {
   // On load the figures count up from zero (1.2 s), then tick once a second. Each number box keeps its final
   // width from the start, so the unit next to it never moves (no layout shift).
   const INTRO = reduced ? 0 : 1200, T0 = performance.now();
+  const full0 = () => (Date.now() - LIVE.start) / 1000 * LIVE.perSec;
+  // the hero meter: each digit a strip 0–9 that rolls to its value (transform only); the text stays for readers
+  function drum(el, str) {
+    if (!el._cols) {
+      el.setAttribute('aria-label', str);
+      el.textContent = '';
+      el._cols = [];
+      for (const ch of str) {
+        if (!/\d/.test(ch)) { const g = document.createElement('span'); g.className = 'drum__gap'; el.appendChild(g); continue; }
+        const d = document.createElement('span'), col = document.createElement('span');
+        d.className = 'drum__d'; d.setAttribute('aria-hidden', 'true');
+        for (let i = 0; i < 10; i++) { const n = document.createElement('i'); n.textContent = i; col.appendChild(n); }
+        d.appendChild(col); el.appendChild(d); el._cols.push(col);
+        col.style.transform = 'translateY(0)';
+      }
+      el.offsetHeight;   // start from zero, then roll
+    }
+    const digits = str.replace(/\D/g, '');
+    if (digits.length !== el._cols.length) { el._cols = null; return drum(el, str); }
+    el._cols.forEach((c, i) => { c.style.transform = `translateY(${-digits[i]}em)`; });
+    el.setAttribute('aria-label', str);
+  }
   const tickLive = () => {
     if (document.hidden) return;
     const k = INTRO ? Math.min(1, (performance.now() - T0) / INTRO) : 1;
     const kwh = (Date.now() - LIVE.start) / 1000 * LIVE.perSec * (1 - Math.pow(1 - k, 3));
-    liveKwh.forEach((el) => { el.textContent = fmt(Math.floor(kwh)); });
+    liveKwh.forEach((el) => { if (el.classList.contains('drum')) drum(el, fmt(Math.floor(full0()))); else el.textContent = fmt(Math.floor(kwh)); });
     liveCo2.forEach((el) => { el.textContent = fmt(kwh * LIVE.co2); });
     liveCoal.forEach((el) => { el.textContent = fmt(kwh * LIVE.coal); });
   };
   if (liveKwh.length) {
-    const fixed = [...liveKwh, ...liveCo2, ...liveCoal];
+    const fixed = [...liveKwh.filter(el => !el.classList.contains('drum')), ...liveCo2, ...liveCoal];
     fixed.forEach((el) => { el.classList.add('live-num'); });
     if (INTRO) {
       // the final figures (a little ahead) first: measure them, pin the widths, then count up
       const full = (Date.now() - LIVE.start) / 1000 * LIVE.perSec * 1.0001;
-      liveKwh.forEach((el) => { el.textContent = fmt(Math.floor(full)); });
+      liveKwh.forEach((el) => { if (!el.classList.contains('drum')) el.textContent = fmt(Math.floor(full)); });
       liveCo2.forEach((el) => { el.textContent = fmt(full * LIVE.co2); });
       liveCoal.forEach((el) => { el.textContent = fmt(full * LIVE.coal); });
       fixed.forEach((el) => { el.style.minWidth = Math.ceil(el.getBoundingClientRect().width) + 'px'; });
@@ -332,7 +349,8 @@ const L = {
       raf = k < 1 ? requestAnimationFrame(step) : 0;
     };
     const calc = (animate) => {
-      const Q = +inQ.value, H = +inH.value, T = Math.max(0, +inT.value || 0);
+      const Q = clamp(+inQ.value || 0.1, 0.1, 10), H = clamp(+inH.value || 1, 1, 30), T = clamp(Math.round(+inT.value || 0), 0, 10000);
+      $('#rRl').textContent = T === 1000 ? L.rSell : L.rSave;
       const P = 9.81 * Q * H * CALC.eff, E = P * 8760 * CALC.load;
       target = { P, E, R: (E * T) / 1e6, Hh: E / CALC.household, C: (E * CALC.co2) / 1000 };
       lastCalc = { Q, H, ...target };
@@ -356,6 +374,7 @@ const L = {
     const syncTariff = () => tariffs.forEach(b => b.classList.toggle('is-on', +b.dataset.t === +inT.value));
     tariffs.forEach(b => b.addEventListener('click', () => { inT.value = b.dataset.t; syncTariff(); calc(true); }));
     inT.addEventListener('input', syncTariff);
+    inT.addEventListener('change', () => { inT.value = clamp(Math.round(+inT.value || 0), 0, 10000); syncTariff(); calc(true); });
     calc(false);
     $('#calcSend').addEventListener('click', () => {
       const c = lastCalc;
@@ -523,6 +542,22 @@ const L = {
   burger.addEventListener('click', () => setMenu(!menuOpen));
   $$('a', menu).forEach(a => a.addEventListener('click', () => setMenu(false)));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuOpen) { setMenu(false); burger.focus(); } });
+
+  // ------------------------------------------------------------------ footer wordmark: exactly the width of the page
+  const mark = $('.foot__mark');
+  if (mark) {
+    let lastW = 0;
+    const fit = () => {
+      if (innerWidth === lastW) return;   // a phone's address bar showing/hiding is not a resize
+      lastW = innerWidth;
+      mark.style.fontSize = '100px';
+      const w = mark.firstElementChild.getBoundingClientRect().width, cs = getComputedStyle(mark);
+      const avail = mark.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      if (w) mark.style.fontSize = (100 * avail / w).toFixed(2) + 'px';
+    };
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit);
+    addEventListener('resize', fit, { passive: true });
+  }
 
   // ------------------------------------------------------------------ language switch: same section on the other language
   const SWITCH_KEY = 'ges:lang-switch';

@@ -316,9 +316,13 @@ def main():
     sw = re.sub(r'/\*PRECACHE\*/.*?/\*END\*/', json.dumps(precache), sw, flags=re.S)
     write('sw.js', sw)
 
-    # only what pages reference: web images + icons (source PNG logos stay out)
-    copy_tree('assets', lambda f: f.endswith(('.webp', '.jpg', '.mp4', '.webm', '.glb', '.woff2')) and '-hd.' not in f or f in (
-        'favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'))
+    # only what pages reference: web images + icons (source PNG logos stay out). Films are big: a clip is
+    # copied only if a page, the CSS or the script names it (18.12: old AI clips no longer on the page stay out).
+    src_text = ''.join(open(os.path.join(ROOT, p), encoding='utf-8').read() for p in ('index.html', '404.html', 'css/style.css', 'js/main.js'))
+    used_clips = set(re.findall(r'([\w.-]+\.(?:mp4|webm))', src_text))
+    copy_tree('assets', lambda f: (f.endswith(('.webp', '.jpg', '.glb', '.woff2')) and '-hd.' not in f)
+              or (f.endswith(('.mp4', '.webm')) and f in used_clips)
+              or f in ('favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'))
     copy_tree('js/vendor', lambda f: f.endswith('.js'))
     shutil.copy2(os.path.join(ROOT, '.htaccess'), os.path.join(DIST, '.htaccess'))
 
