@@ -1,9 +1,10 @@
-/* MINI GES — interaction layer. No animation library: motion is CSS (transitions, keyframes,
-   scroll-driven where supported); this file only switches states, plays media near the viewport,
-   runs the calculator and the enquiry form. Every text is visible without it. */
+/* MINI GES — interaction & motion layer.
+   GSAP + ScrollTrigger for scroll choreography, Lenis for smooth scroll,
+   two hand-rolled canvases (hero power-grid scene, project ripples). */
+// JS is running: the CSS failsafe that hides the loader is no longer needed
 document.documentElement.classList.add('js-on');
 
-// Site root, derived from this script's URL: works for /, /ru/, /en/ and sub-path hosting.
+// Site root, derived from this script's URL: works for /, /ru/ and sub-path hosting.
 const SITE_BASE = (() => {
   const src = document.currentScript && document.currentScript.src;
   return src ? new URL('../', src).href : new URL('./', location.href).href;
@@ -13,392 +14,980 @@ const SITE_BASE = (() => {
 const LANG = ['ru', 'en', 'zh'].includes(document.documentElement.lang) ? document.documentElement.lang : 'uz';
 const L = {
   uz: {
+    tashkent: 'Toshkent', launched: 'Ishga tushirildi', running: 'Ishlab turibdi',
     offline: "Internet yo'q — saqlangan versiya ko'rsatilmoqda", online: 'Internet tiklandi',
-    calcAdded: "Hisob-kitob arizaga qo'shildi", leadCopied: "Ariza matni nusxalandi: messenjerga qo'ying", copyFail: "Nusxalab bo'lmadi — matnni belgilab oling", sending: 'Yuborilmoqda…',
+    calcAdded: "Hisob-kitob arizaga qo'shildi", copied: 'Nusxalandi: ', copyFail: "Nusxalab bo'lmadi — matnni belgilab oling",
     errWrap: list => `Iltimos, ${list} kiriting.`, errName: 'ismingizni', errPhone: 'telefon raqamingizni (kamida 9 raqam)', errRegion: 'hududni',
     leadHello: "Assalomu alaykum! Mini-GES loyihasi bo'yicha ariza.", fName: 'Ism', fPhone: 'Telefon', fRegion: 'Hudud', fSource: "Yo'nalish", fMsg: 'Izoh',
     calcMsg: (q, h, p, e) => `Kalkulyator: Q = ${q} m³/s, H = ${h} m → taxminan ${p} kVt, ${e} kVt·soat/yil.`,
-    uQ: ' m³/s', uH: ' m', usdM: ' mln $', usdK: ' ming $', yr: ' yil',
-    rSell: 'Tarmoqqa sotishdan yillik tushum (yalpi)', rSave: "O'zingiz ishlatsangiz yiliga tejaladi",
+    uQ: ' m³/s', uH: ' m',
+    photos: ["G'ildirakli po'lat zatvor", '400 metrlik beton kanal', 'Ikki gorizontal turbina montaji', "Stansiya binosi va ko'prik krani", 'Stansiya va elektr uzatish liniyasi'],
   },
   ru: {
+    tashkent: 'Ташкент', launched: 'Запущена', running: 'Работает',
     offline: 'Нет интернета — показана сохранённая версия', online: 'Интернет восстановлен',
-    calcAdded: 'Расчёт добавлен в заявку', leadCopied: 'Текст заявки скопирован — вставьте в мессенджер', copyFail: 'Не удалось скопировать — выделите текст вручную', sending: 'Отправляем…',
+    calcAdded: 'Расчёт добавлен в заявку', copied: 'Скопировано: ', copyFail: 'Не удалось скопировать — выделите текст вручную',
     errWrap: list => `Пожалуйста, укажите ${list}.`, errName: 'имя', errPhone: 'номер телефона (не меньше 9 цифр)', errRegion: 'регион',
     leadHello: 'Здравствуйте! Заявка по проекту мини-ГЭС.', fName: 'Имя', fPhone: 'Телефон', fRegion: 'Регион', fSource: 'Направление', fMsg: 'Комментарий',
     calcMsg: (q, h, p, e) => `Калькулятор: Q = ${q} м³/с, H = ${h} м → примерно ${p} кВт, ${e} кВт·ч/год.`,
-    uQ: ' м³/с', uH: ' м', usdM: ' млн $', usdK: ' тыс. $', yr: ' г.',
-    rSell: 'Выручка от продажи в сеть за год (валовая)', rSave: 'Экономия за год при собственном потреблении',
+    uQ: ' м³/с', uH: ' м',
+    photos: ['Стальной колёсный затвор', 'Бетонный канал длиной 400 м', 'Монтаж двух горизонтальных турбин', 'Здание станции и мостовой кран', 'Станция и линия электропередачи'],
   },
   en: {
-    offline: 'No internet — showing the saved version', online: 'Back online',
-    calcAdded: 'Estimate added to your enquiry', leadCopied: 'Enquiry text copied — paste it into a messenger', copyFail: 'Could not copy — please select the text', sending: 'Sending…',
+    tashkent: 'Tashkent',
+    offline: 'No internet, showing the saved version', online: 'Back online',
+    calcAdded: 'Estimate added to your enquiry', copied: 'Copied: ', copyFail: 'Could not copy, please select the text',
     errWrap: list => `Please enter ${list}.`, errName: 'your name', errPhone: 'your phone number (at least 9 digits)', errRegion: 'your region',
-    leadHello: 'Hello! An enquiry about a small hydropower project.', fName: 'Name', fPhone: 'Phone', fRegion: 'Region', fSource: 'Type', fMsg: 'Comment',
+    leadHello: 'Hello! An enquiry about a mini hydropower project.', fName: 'Name', fPhone: 'Phone', fRegion: 'Region', fSource: 'Type', fMsg: 'Comment',
     calcMsg: (q, h, p, e) => `Calculator: Q = ${q} m³/s, H = ${h} m → about ${p} kW, ${e} kWh/year.`,
-    uQ: ' m³/s', uH: ' m', usdM: ' mln $', usdK: 'k $', yr: ' yrs',
-    rSell: 'Gross yearly revenue from selling to the grid', rSave: 'Yearly saving if you use the power yourself',
+    uQ: ' m³/s', uH: ' m',
+    photos: ['Steel wheeled gate', '400-metre concrete canal', 'Installing two horizontal turbines', 'Powerhouse and overhead crane', 'Plant and power line'],
   },
   zh: {
+    tashkent: '塔什干',
     offline: '无网络连接，显示已保存的版本', online: '网络已恢复',
-    calcAdded: '测算结果已加入申请', leadCopied: '申请内容已复制，可粘贴到聊天软件', copyFail: '无法复制，请手动选择文字', sending: '正在发送…',
+    calcAdded: '测算结果已加入申请', copied: '已复制：', copyFail: '无法复制，请手动选择文字',
     errWrap: list => `请填写${list}。`, errName: '您的姓名', errPhone: '电话号码（至少 9 位数字）', errRegion: '所在地区',
-    leadHello: '您好！咨询小水电站项目。', fName: '姓名', fPhone: '电话', fRegion: '地区', fSource: '方向', fMsg: '备注',
+    leadHello: '您好！咨询小型水电站项目。', fName: '姓名', fPhone: '电话', fRegion: '地区', fSource: '方向', fMsg: '备注',
     calcMsg: (q, h, p, e) => `测算：Q = ${q} m³/s，H = ${h} m → 约 ${p} 千瓦，${e} 千瓦时/年。`,
-    uQ: ' m³/s', uH: ' m', usdM: ' 百万美元', usdK: ' 千美元', yr: ' 年',
-    rSell: '售电年收入（毛收入）', rSave: '自用每年节省电费',
+    uQ: ' m³/s', uH: ' m',
+    photos: ['轮式钢闸门', '400 米混凝土水渠', '两台卧式水轮机安装', '厂房与桥式起重机', '电站与输电线路'],
   },
 }[LANG];
 
-(function mainGES() {
+function mainGES() {
   'use strict';
 
   // ------------------------------------------------------------------ config
-  const CALC = { eff: 0.8, load: 0.9, household: 2200, co2: 0.77, coal: 0.4, capex: [1700, 2500], usd: 12700 };   // capex: $ per kW on our own plants; kg per kWh
+  const CALC = { eff: 0.8, load: 0.9, household: 2200, co2: 0.77 };
+
   const root = document.documentElement;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wide = () => matchMedia('(min-width: 900px)').matches;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  // slow network / data saver / weak device → keep decorative motion minimal
   const conn = navigator.connection || {};
-  // data saver / 2G / weak device: photos instead of clips, no 3D unless asked
-  const lite = !!conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '') || (navigator.deviceMemory || 8) <= 2;
+  const lite = !!conn.saveData || /(^|-)2g$/.test(conn.effectiveType || '') || (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2;
+  const hasGsap = typeof window.gsap !== 'undefined';
   const $ = (s, c = document) => c.querySelector(s);
   const $$ = (s, c = document) => [...c.querySelectorAll(s)];
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const fmt = (n, d = 0) => Number(n).toLocaleString({ en: 'en-US', zh: 'zh-CN' }[LANG] || 'ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/ /g, ' ');
-  const io = (cb, opts) => new IntersectionObserver(cb, opts);
+  const fmt = (n, d = 0) => Number(n).toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/ /g, ' ');
+
+  let menuOpen = false;
   if (reduced) root.classList.add('reduced');
+  if (!hasGsap) { $('#loader')?.remove(); root.classList.add('switch-done'); return; }
 
-  // ------------------------------------------------------------------ loading state: shimmer over the poster + bar (CSS .ld)
-  // busy(box) → { pct(0..1), done() }. Several waits can share a box (poster + clip); the layer fades when all are done.
-  function busy(box) {
-    let st = box._ld;
-    if (!st) {
-      const el = document.createElement('span');
-      el.className = 'ld'; el.setAttribute('aria-hidden', 'true'); el.appendChild(document.createElement('i'));
-      box.appendChild(el);
-      st = box._ld = { n: 0, el };
-    }
-    st.n++;
-    let over = false;
-    return {
-      pct(p) { if (over || !(p >= 0)) return; st.el.classList.add('has-p'); st.el.style.setProperty('--p', Math.min(1, p).toFixed(3)); },
-      done() {
-        if (over) return;
-        over = true;
-        if (--st.n > 0) return;
-        st.el.classList.add('done');
-        if (box._ld === st) box._ld = null;
-        setTimeout(() => st.el.remove(), 500);
-      },
-    };
-  }
-  // a poster that has not arrived yet (slow network) shows the state instead of an empty grey box
-  function waitPoster(img, box) {
-    if (!img || img.complete) return;
-    const watch = () => {
-      if (img.complete) return;
-      const b = busy(box);
-      img.addEventListener('load', b.done, { once: true });
-      img.addEventListener('error', b.done, { once: true });
-    };
-    if (img.loading !== 'lazy') return watch();
-    io(([e], obs) => { if (e.isIntersecting) { obs.disconnect(); watch(); } }, { rootMargin: '200px 0px' }).observe(box);
-  }
-  waitPoster($('.hero__poster'), $('.hero__media'));
-  $$('.plant__photo').forEach(img => waitPoster(img, img.parentElement));
-  // the footer is skipped during load (CSS); lay it out once the page is idle, not mid-scroll
-  const foot = $('.foot');
-  if (foot) {
-    const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1));
-    const ready = () => idle(() => foot.classList.add('is-ready'), { timeout: 2000 });
-    if (document.readyState === 'complete') setTimeout(ready, 800);
-    else addEventListener('load', () => setTimeout(ready, 800), { once: true });
-  }
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.defaults({ ease: 'expo.out', duration: 1.1 });
 
-  // ------------------------------------------------------------------ media: clips play only on screen, never on data saver
-  // A clip is fetched the first time it is needed (phone-size file under 900 px), AV1 WebM where it decodes smoothly,
-  // otherwise MP4. One clip downloads at a time: the one on screen first, the next when it has arrived.
-  const AV1 = 'video/webm; codecs="av01.0.08M.08"';
-  let av1Check = null;
-  const canAv1 = () => av1Check || (av1Check = (async () => {
-    if (!document.createElement('video').canPlayType(AV1)) return false;
-    if (!navigator.mediaCapabilities) return true;
-    try {
-      const r = await navigator.mediaCapabilities.decodingInfo({ type: 'file', video: { contentType: AV1, width: wide() ? 1920 : 1280, height: wide() ? 1080 : 720, bitrate: 2e6, framerate: 30 } });
-      return r.supported && r.smooth;
-    } catch (e) { return true; }
-  })());
-  const lane = { busy: false, wait: [] };
-  const takeLane = (fn) => { if (lane.busy) lane.wait.push(fn); else { lane.busy = true; fn(); } };
-  const freeLane = () => { const next = lane.wait.shift(); if (next) next(); else lane.busy = false; };
-
-  // pre: a loading state already shown for this box. force: the visitor asked for it (plays even on data saver)
-  function clip(video, pre = null, force = false) {
-    if (!video || (!force && (lite || reduced))) return { play() {}, pause() {} };
-    const box = video.parentElement, d = video.dataset;
-    let state = 0, wanted = false, ld = null;            // 0 idle · 1 waiting for the lane · 2 fetching or ready
-    const go = () => {
-      const p = video.play();
-      if (p && p.catch) p.catch(() => { if (ld) ld.done(); /* autoplay refused: the still stays */ });
-    };
-    const start = () => {
-      if (!wanted) { state = 0; if (ld) { ld.done(); ld = null; } freeLane(); return; }   // scrolled away while queued
-      state = 2;
-      let freed = false;
-      const release = () => {
-        if (freed) return;
-        freed = true; clearTimeout(cap); clearInterval(poll);
-        ['progress', 'suspend', 'canplaythrough'].forEach(t => video.removeEventListener(t, arrived));
-        freeLane();
-      };
-      // arrived: fully buffered, or the browser stopped fetching with enough to play
-      const arrived = (e) => {
-        if (video.readyState >= 3 && (video.networkState === 1 || (e && e.type === 'suspend'))) return release();
-        try { if (video.duration > 0 && video.buffered.end(video.buffered.length - 1) >= video.duration - 0.3) release(); } catch (x) { /* nothing buffered yet */ }
-      };
-      const share = () => {
-        try { if (video.duration > 0 && video.buffered.length) ld.pct(video.buffered.end(video.buffered.length - 1) / video.duration); } catch (x) { /* ignore */ }
-      };
-      const cap = setTimeout(release, 12000), poll = setInterval(arrived, 400);   // a very slow clip must not hold the lane
-      ['progress', 'suspend', 'canplaythrough'].forEach(t => video.addEventListener(t, arrived));
-      video.addEventListener('progress', share);
-      video.addEventListener('loadedmetadata', share);
-      video.addEventListener('playing', () => { share(); video.classList.add('is-playing'); ld.done(); }, { once: true });
-      // data-src is relative to the page (build.py prefixes ../ on /ru/ /en/ /zh/), so resolve it against the page,
-      // not SITE_BASE (that gave /assets/… on the language pages: a 404, the film never played there)
-      const here = (p) => new URL(p, document.baseURI).href;
-      const mp4 = here(wide() ? d.src : d.srcSm || d.src);
-      let onAv1 = false;
-      video.addEventListener('error', () => {
-        if (onAv1) { onAv1 = false; video.src = mp4; if (wanted) go(); return; }   // AV1 failed to load or decode: MP4
-        ld.done(); release();                                                        // the poster stays
-      });
-      canAv1().then((ok) => {
-        const av1 = wide() ? d.av1 : d.av1Sm || d.av1;
-        onAv1 = !!(ok && av1);
-        video.preload = 'auto';
-        video.src = onAv1 ? here(av1) : mp4;
-        if (wanted) go();
-      });
-    };
-    return {
-      play() {
-        wanted = true;
-        if (state === 2) go();
-        else if (state === 0) { state = 1; ld = pre || busy(box); pre = null; takeLane(start); }
-      },
-      pause() { wanted = false; if (state === 2) video.pause(); },
-    };
+  // ------------------------------------------------------------------ smooth scroll
+  let lenis = null;
+  if (!reduced && typeof window.Lenis !== 'undefined') {
+    lenis = new Lenis({ duration: 1.15, easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add(t => lenis.raf(t * 1000));
+    gsap.ticker.lagSmoothing(0);
   }
-  // The hero film: the real canal plays by itself once the still (the LCP) has arrived, muted, only while on
-  // screen. On data saver / 2G / reduced motion it waits for "Videoni ko'rish".
-  const heroFilm = $('.hero__film'), heroPlay = $('.hero__play'), heroStill = $('.hero__poster');
-  if (heroFilm) {
-    const film = clip(heroFilm, null, true);
-    let watching = false, onScreen = true;
-    const start = () => { watching = true; $('#hero').classList.add('is-film'); if (onScreen && !document.hidden) film.play(); };
-    io(([e]) => { onScreen = e.isIntersecting; if (watching) (onScreen && !document.hidden ? film.play() : film.pause()); }).observe(heroFilm.parentElement);
-    document.addEventListener('visibilitychange', () => { if (watching) (onScreen && !document.hidden ? film.play() : film.pause()); });
-    if (heroPlay) heroPlay.addEventListener('click', () => { heroFilm.controls = true; start(); track('video'); });
-    if (!lite && !reduced) {
-      const go = () => setTimeout(start, 200);
-      if (!heroStill || heroStill.complete) go();
-      else { heroStill.addEventListener('load', go, { once: true }); heroStill.addEventListener('error', go, { once: true }); }
-    }
-  }
-
-  // ------------------------------------------------------------------ "how": four film steps (18.12)
-  // Wide screens: the section is tall, its picture stays pinned; scroll progress picks the step, the new film
-  // wipes in from below and only the current one plays. Phones: plain stacked cards with stills (CSS).
-  const how = $('.how');
-  if (how) {
-    const figs = $$('.how__f', how), steps = $$('.how__steps li', how), dots = $$('.sec__dots circle', how);
-    const films = figs.map(f => clip($('video', f)));
-    let cur = -1, onScreen = false;
-    const go = (i) => {
-      if (i === cur) return;
-      figs.forEach((f, k) => { f.classList.toggle('is-on', k === i); f.classList.toggle('was-on', k < i); });
-      steps.forEach((s, k) => s.classList.toggle('is-on', k === i));
-      dots.forEach((d, k) => d.classList.toggle('is-on', k <= i));
-      films.forEach((c, k) => (k === i && onScreen && wide() && !document.hidden ? c.play() : c.pause()));
-      cur = i;
-    };
-    const pick = () => {
-      if (!wide()) return go(0);
-      const r = how.getBoundingClientRect(), span = r.height - innerHeight;
-      go(Math.min(figs.length - 1, Math.floor(clamp(-r.top / Math.max(1, span), 0, 0.999) * figs.length)));
-    };
-    io(([e]) => { onScreen = e.isIntersecting; const c = cur; cur = -1; go(Math.max(0, c)); }, { threshold: .2 }).observe(how);
-    addEventListener('scroll', () => requestAnimationFrame(pick), { passive: true });
-    addEventListener('resize', pick, { passive: true });
-    pick();
-  }
-
-  // ------------------------------------------------------------------ the two ways: a link that names one picks it in the form
-  $$('[data-path]').forEach((a) => a.addEventListener('click', () => {
-    const r = document.querySelector(`input[name="source"][value="${a.dataset.path}"]`);
-    if (r) r.checked = true;
-  }));
-
-  // ------------------------------------------------------------------ "inside": each film plays only while on screen
-  $$('.wall__item video, .plant__film').forEach(v => {
-    if (v.dataset.poster) v.poster = v.dataset.poster;
-    const c = clip(v);
-    io(([e]) => { e.isIntersecting && !document.hidden ? c.play() : c.pause(); }, { threshold: .35 }).observe(v);
+  const scrollToEl = (el) => {
+    if (!el) return;
+    const offset = el.id === 'top' ? 0 : -72;
+    if (lenis) lenis.scrollTo(el, { offset, duration: 1.4 });
+    else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset, behavior: reduced ? 'auto' : 'smooth' });
+  };
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]');
+    if (!a) return;
+    const id = a.getAttribute('href').slice(1);
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    e.preventDefault();
+    if (menuOpen) closeMenu();
+    scrollToEl(target);
+    if (a.classList.contains('skip')) target.focus({ preventScroll: true });
   });
 
-  // ------------------------------------------------------------------ live energy counter (Ulug'nor GES)
-  // Estimate from the station's real annual output (5.2 GWh) since the opening on 29 August 2024.
-  const LIVE = { start: Date.parse('2024-08-29T12:00:00+05:00'), perSec: 5.2e6 / (365.25 * 86400), co2: CALC.co2 / 1000, coal: CALC.coal / 1000 };
-  const liveKwh = $$('[data-live-kwh]'), liveCo2 = $$('[data-live-co2]'), liveCoal = $$('[data-live-coal]');
-  // On load the figures count up from zero (1.2 s), then tick once a second. Each number box keeps its final
-  // width from the start, so the unit next to it never moves (no layout shift).
-  const INTRO = reduced ? 0 : 1200, T0 = performance.now();
-  const full0 = () => (Date.now() - LIVE.start) / 1000 * LIVE.perSec;
-  // the hero meter: each digit a strip 0–9 that rolls to its value (transform only); the text stays for readers
-  function drum(el, str) {
-    if (!el._cols) {
-      el.setAttribute('aria-label', str);
-      el.textContent = '';
-      el._cols = [];
-      for (const ch of str) {
-        if (!/\d/.test(ch)) { const g = document.createElement('span'); g.className = 'drum__gap'; el.appendChild(g); continue; }
-        const d = document.createElement('span'), col = document.createElement('span');
-        d.className = 'drum__d'; d.setAttribute('aria-hidden', 'true');
-        for (let i = 0; i < 10; i++) { const n = document.createElement('i'); n.textContent = i; col.appendChild(n); }
-        d.appendChild(col); el.appendChild(d); el._cols.push(col);
-        col.style.transform = 'translateY(0)';
-      }
-      el.offsetHeight;   // start from zero, then roll
-    }
-    const digits = str.replace(/\D/g, '');
-    if (digits.length !== el._cols.length) { el._cols = null; return drum(el, str); }
-    el._cols.forEach((c, i) => { c.style.transform = `translateY(${-digits[i]}em)`; });
-    el.setAttribute('aria-label', str);
+  // ------------------------------------------------------------------ split text
+  function splitWords(el) {
+    const walk = (node) => {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) {
+          const frag = document.createDocumentFragment();
+          n.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+            const w = document.createElement('span'); w.className = 'w';
+            const wi = document.createElement('span'); wi.className = 'wi'; wi.textContent = part;
+            w.appendChild(wi); frag.appendChild(w);
+          });
+          n.replaceWith(frag);
+        } else if (n.nodeType === 1) walk(n);
+      });
+    };
+    walk(el);
+    el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
+    return $$('.wi', el);
   }
-  const tickLive = () => {
-    if (document.hidden) return;
-    const k = INTRO ? Math.min(1, (performance.now() - T0) / INTRO) : 1;
-    const kwh = (Date.now() - LIVE.start) / 1000 * LIVE.perSec * (1 - Math.pow(1 - k, 3));
-    liveKwh.forEach((el) => { if (el.classList.contains('drum')) drum(el, fmt(Math.floor(full0()))); else el.textContent = fmt(Math.floor(kwh)); });
-    liveCo2.forEach((el) => { el.textContent = fmt(kwh * LIVE.co2); });
-    liveCoal.forEach((el) => { el.textContent = fmt(kwh * LIVE.coal); });
+  const splits = new Map();
+  $$('[data-split]').forEach(el => splits.set(el, splitWords(el)));
+
+  // ------------------------------------------------------------------ loader → hero intro
+  const heroTitle = $('.hero__title');
+  const heroFades = $$('[data-hero-fade]');
+  const heroIntro = () => {
+    const tl = gsap.timeline();
+    tl.from(splits.get(heroTitle), { yPercent: 115, rotate: 4, duration: 1.4, stagger: 0.06 }, 0)
+      .from(heroFades, { y: 36, autoAlpha: 0, duration: 1.2, stagger: 0.12 }, 0.35)
+      .from('.nav__bar > *', { y: -24, autoAlpha: 0, duration: 1, stagger: 0.08 }, 0.2)
+      .from('.scrollcue', { autoAlpha: 0, duration: 1 }, 0.9);
+    return tl;
   };
-  if (liveKwh.length) {
-    const fixed = [...liveKwh.filter(el => !el.classList.contains('drum')), ...liveCo2, ...liveCoal];
-    fixed.forEach((el) => { el.classList.add('live-num'); });
-    if (INTRO) {
-      // the final figures (a little ahead) first: measure them, pin the widths, then count up
-      const full = (Date.now() - LIVE.start) / 1000 * LIVE.perSec * 1.0001;
-      liveKwh.forEach((el) => { if (!el.classList.contains('drum')) el.textContent = fmt(Math.floor(full)); });
-      liveCo2.forEach((el) => { el.textContent = fmt(full * LIVE.co2); });
-      liveCoal.forEach((el) => { el.textContent = fmt(full * LIVE.coal); });
-      fixed.forEach((el) => { el.style.minWidth = Math.ceil(el.getBoundingClientRect().width) + 'px'; });
-      const intro = setInterval(() => { tickLive(); if (performance.now() - T0 > INTRO) clearInterval(intro); }, 40);
-    }
-    tickLive();
-    setInterval(tickLive, reduced ? 10000 : 1000);
+
+  const loader = $('#loader');
+  const langSwitch = root.classList.contains('lang-switch');   // set by js/boot.js
+  if (reduced || !loader || langSwitch) {
+    loader?.remove();
+  } else {
+    document.body.classList.add('is-loading');
+    lenis?.stop();
+    gsap.set(splits.get(heroTitle), { yPercent: 115 });
+    gsap.set(heroFades, { autoAlpha: 0 });
+    const fill = $('#loaderFill'), count = $('#loaderCount');
+    const prog = { v: 0 };
+    const paint = () => { fill.style.clipPath = `inset(${100 - prog.v}% 0 0 0)`; count.textContent = Math.round(prog.v); };
+    const climb = gsap.to(prog, { v: 86, duration: 1.3, ease: 'power2.out', onUpdate: paint });
+    const ready = Promise.race([
+      Promise.all([
+        document.fonts ? document.fonts.ready : Promise.resolve(),
+        new Promise(r => setTimeout(r, 900)),
+      ]),
+      new Promise(r => setTimeout(r, 2200)),
+    ]);
+    ready.then(() => {
+      climb.kill();
+      gsap.timeline()
+        .to(prog, { v: 100, duration: 0.45, ease: 'power2.inOut', onUpdate: paint })
+        .to('.loader__inner', { y: -30, autoAlpha: 0, duration: 0.6, ease: 'power3.in' }, '+=0.1')
+        .to('.loader__curtain', { yPercent: -100, duration: 0.9, ease: 'expo.inOut' }, '-=0.25')
+        .to(loader, { yPercent: -100, duration: 1, ease: 'expo.inOut' }, '-=0.55')
+        .add(() => {
+          document.body.classList.remove('is-loading');
+          lenis?.start();
+          gsap.set(splits.get(heroTitle), { clearProps: 'all' });
+          gsap.set(heroFades, { clearProps: 'all' });
+          heroIntro();
+        }, '-=0.7')
+        .add(() => { loader.remove(); ScrollTrigger.refresh(); });
+    });
   }
 
-  // ------------------------------------------------------------------ chronicle: the canal under the photos fills as you swipe
-  const strip = $('#chronTrack');
-  if (strip) {
-    const fill = $('#chronFill'), prev = $('.chron__nav [data-dir="-1"]'), next = $('.chron__nav [data-dir="1"]');
-    const sync = () => {
-      const max = strip.scrollWidth - strip.clientWidth;
-      const p = max > 0 ? strip.scrollLeft / max : 1;
-      fill.style.setProperty('--p', (0.08 + p * 0.92).toFixed(3));
-      if (prev) prev.disabled = strip.scrollLeft < 4;
-      if (next) next.disabled = strip.scrollLeft > max - 4;
+  // ------------------------------------------------------------------ hero: power grid scene
+  // A transmission line comes in from the horizon, passes a substation and leaves toward the
+  // viewer. Current pulses travel the conductors; now and then a short-circuit arc flashes.
+  // Static geometry is painted once into two offscreen layers (far / near) for cheap parallax.
+  (function powerGrid() {
+    const cvs = $('#flow');
+    if (!cvs) return;
+    const ctx = cvs.getContext('2d');
+    const far = document.createElement('canvas'), near = document.createElement('canvas'), glow = document.createElement('canvas');
+    const fctx = far.getContext('2d'), nctx = near.getContext('2d'), gctx = glow.getContext('2d');
+    let W = 0, H = 0, dpr = 1, running = true, routes = [], arcs = [], pulses = [], sparks = [];
+    let VPX = 0, VPY = 0, F = 1, CAMH = 6, arc = null, nextArc = 0, ready = false;
+    const px = { x: 0, y: 0, tx: 0, ty: 0 };
+    const SKY = '70,198,247', VOLT = '74,247,69';
+
+    // world (X right, Y up, Z depth) -> screen
+    const P = (X, Y, Z) => [VPX + (X * F) / Z, VPY + ((CAMH - Y) * F) / Z];
+    let AL = 30, LW = 1;                 // depth brightness and stroke scale, set per composition in build()
+    const depthAlpha = Z => Math.max(0.1, Math.min(0.85, AL / Z));
+    // atmospheric perspective: distant steel turns deep blue, near steel is pale cyan
+    const steel = (Z) => { const t = Math.max(0, Math.min(1, (Z - 30) / 220)); return `${Math.round(150 - 90 * t)},${Math.round(215 - 60 * t)},${Math.round(250 - 10 * t)}`; };
+    let curZ = 40;
+
+    function line(c, a, b, alpha, width) {
+      c.strokeStyle = `rgba(${steel(curZ)},${alpha})`; c.lineWidth = width;
+      c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+    }
+
+    // lattice pylon; returns the three conductor attach points
+    function pylon(c, X, Z) {
+      curZ = Z;
+      const al = depthAlpha(Z), lw = Math.max(0.6, 26 / Z) * LW;
+      const b1 = P(X - 3, 0, Z), b2 = P(X + 3, 0, Z), t1 = P(X - 0.8, 21, Z), t2 = P(X + 0.8, 21, Z);
+      line(c, b1, t1, al, lw); line(c, b2, t2, al, lw);
+      for (let y = 3; y < 19; y += 4) {                      // cross bracing
+        const k1 = 3 - 2.2 * (y / 21), k2 = 3 - 2.2 * ((y + 4) / 21);
+        line(c, P(X - k1, y, Z), P(X + k2, y + 4, Z), al * 0.7, lw * 0.7);
+        line(c, P(X + k1, y, Z), P(X - k2, y + 4, Z), al * 0.7, lw * 0.7);
+      }
+      line(c, P(X - 6, 16, Z), P(X + 6, 16, Z), al, lw);      // cross arms
+      line(c, P(X - 4, 20, Z), P(X + 4, 20, Z), al, lw);
+      const att = [[X - 5.6, 14.6], [X + 5.6, 14.6], [X + 3.6, 18.6]];
+      att.forEach(([ax, ay]) => {                            // insulator strings
+        const top = P(ax, ay === 14.6 ? 16 : 20, Z), bot = P(ax, ay, Z);
+        line(c, top, bot, al, lw * 0.8);
+        c.fillStyle = `rgba(${SKY},${al})`;
+        for (let i = 1; i <= 3; i++) {
+          const yy = top[1] + ((bot[1] - top[1]) * i) / 4;
+          c.fillRect(top[0] - lw * 1.4, yy - lw * 0.3, lw * 2.8, lw * 0.6);
+        }
+      });
+      return att.map(([ax, ay]) => [ax, ay, Z]);
+    }
+
+    // conductor between two world points, sagging; returns screen polyline
+    function span(a, b, steps = 18) {
+      const pts = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps, sag = 1.6 * 4 * t * (1 - t);
+        pts.push(P(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t - sag, a[2] + (b[2] - a[2]) * t));
+      }
+      return pts;
+    }
+    const strokePoly = (c, pts, alpha, width) => {
+      c.strokeStyle = `rgba(${SKY},${alpha})`; c.lineWidth = width * LW;
+      c.beginPath(); pts.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.stroke();
     };
-    strip.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
-    addEventListener('resize', sync, { passive: true });
-    sync();
-    $$('.chron__nav [data-dir]').forEach((b) => b.addEventListener('click', () => {
-      const item = $('.ci', strip);
-      strip.scrollBy({ left: +b.dataset.dir * (item.offsetWidth + 16) * (wide() ? 2 : 1), behavior: reduced ? 'auto' : 'smooth' });
-    }));
+
+    // substation in elevation at depth Z, centred on X; returns busbar, entry/exit points and arc sites
+    function substation(c, CX, Z) {
+      curZ = Z;
+      const al = 0.8, lw = Math.max(0.8, 34 / Z) * LW, k = F / Z;
+      const L = CX - 11, R = CX + 11;
+      // fence
+      line(c, P(L - 2, 1.8, Z - 4), P(R + 2, 1.8, Z - 4), 0.25, lw * 0.6);
+      for (let x = L - 2; x <= R + 2; x += 2.2) line(c, P(x, 0, Z - 4), P(x, 1.8, Z - 4), 0.2, lw * 0.5);
+      // gantries
+      [L, CX, R].forEach(x => { line(c, P(x - 0.5, 0, Z), P(x - 0.5, 11, Z), al, lw); line(c, P(x + 0.5, 0, Z), P(x + 0.5, 11, Z), al, lw); });
+      line(c, P(L - 0.5, 11, Z), P(R + 0.5, 11, Z), al, lw * 1.2);
+      line(c, P(L - 0.5, 10.2, Z), P(R + 0.5, 10.2, Z), al * 0.6, lw * 0.7);
+      // insulator strings + busbars (three phases)
+      const phases = [9.2, 8.6, 8.0];
+      const strings = [L + 2, CX - 3, CX + 3, R - 2];
+      strings.forEach(x => {
+        const top = P(x, 10.2, Z), bot = P(x, 9.2, Z);
+        line(c, top, bot, al, lw * 0.8);
+        c.fillStyle = `rgba(${SKY},${al})`;
+        [0.33, 0.66].forEach(f => c.fillRect(top[0] - lw * 1.6, top[1] + (bot[1] - top[1]) * f - lw * 0.3, lw * 3.2, lw * 0.6));
+      });
+      const bus = phases.map(y => [P(L, y, Z), P(R, y, Z)]);
+      bus.forEach(([a, b], i) => line(c, a, b, 0.55 - i * 0.08, lw));
+      // transformers with radiators and bushings
+      const sites = [];
+      [CX - 6.5, CX + 6.5].forEach(tx => {
+        const a = P(tx - 3, 0, Z), b = P(tx + 3, 4.6, Z);
+        c.fillStyle = 'rgba(8,26,54,.85)'; c.fillRect(a[0], b[1], b[0] - a[0], a[1] - b[1]);
+        c.strokeStyle = `rgba(${SKY},${al})`; c.lineWidth = lw; c.strokeRect(a[0], b[1], b[0] - a[0], a[1] - b[1]);
+        for (let i = 0; i < 6; i++) {                        // radiator fins
+          const fx = a[0] + ((b[0] - a[0]) * (i + 0.5)) / 6;
+          line(c, [fx, b[1] + k * 0.6], [fx, a[1] - k * 0.5], 0.35, lw * 0.6);
+        }
+        [-1.8, 0, 1.8].forEach((dx, i) => {                  // bushings + droppers to the busbar
+          const base = P(tx + dx, 4.6, Z), tip = P(tx + dx, 6.4, Z);
+          line(c, base, tip, al, lw * 1.3);
+          for (let j = 1; j <= 3; j++) {
+            const yy = base[1] + ((tip[1] - base[1]) * j) / 4;
+            c.fillStyle = `rgba(${SKY},${al})`; c.fillRect(base[0] - lw * 1.8, yy - lw * 0.35, lw * 3.6, lw * 0.7);
+          }
+          const drop = P(tx + dx, phases[i], Z);
+          line(c, tip, drop, 0.3, lw * 0.6);
+          sites.push([tip, drop]);                           // bushing <-> busbar
+        });
+        sites.push([P(tx - 1.8, 6.4, Z), P(tx, 6.4, Z)]);    // phase to phase
+      });
+      // circuit breakers
+      [CX - 1.2, CX, CX + 1.2].forEach(x => {
+        line(c, P(x, 0, Z), P(x, 3.4, Z), al, lw * 1.4);
+        const hd = P(x, 3.6, Z); c.fillStyle = `rgba(${SKY},${al})`; c.fillRect(hd[0] - lw * 2, hd[1] - lw, lw * 4, lw * 2);
+      });
+      strings.forEach(x => sites.push([P(x, 9.2, Z), P(x, 10.2, Z)]));   // string flashover
+      return {
+        bus: bus.map(([a, b]) => [a, b]),
+        entry: phases.map(y => [L, y, Z]),
+        exit: phases.map(y => [R, y, Z]),
+        sites,
+      };
+    }
+
+    function build() {
+      dpr = lite ? 1 : Math.min(window.devicePixelRatio || 1, 1.6);
+      W = cvs.clientWidth; H = cvs.clientHeight;
+      ready = W > 0 && H > 0;            // layout not ready yet (hidden, first paint): retry on resize
+      if (!ready) return;
+      [cvs, far, near].forEach(c => { c.width = W * dpr; c.height = H * dpr; });
+      [ctx, fctx, nctx].forEach(c => c.setTransform(dpr, 0, 0, dpr, 0, 0));
+      // Composition is measured from the real layout:
+      // desktop: a full-width panorama. The line comes from the far left horizon, runs through a large
+      //   substation standing just above the status card, and leaves for the right horizon;
+      //   the CSS mask keeps it faint behind the copy.
+      // phones: the substation stands on the headline's top edge, top-right, and the outgoing line leaves the screen.
+      const narrow = W < 700;
+      const subZ = 40;
+      let subX, visibleTop = H;
+      const hr = cvs.getBoundingClientRect();
+      const card = $('.status'), title = $('.hero__title');
+      const cr = card ? card.getBoundingClientRect() : null, tr = title ? title.getBoundingClientRect() : null;
+      if (narrow) {
+        const baseY = (tr ? tr.top - hr.top : H * 0.14) - 6;
+        const width = Math.min(170, W * 0.45), k = width / 22;
+        const cx = W - 16 - width / 2;
+        F = k * subZ;
+        VPY = baseY - CAMH * k;
+        VPX = cx + 4 * k;
+        subX = (cx - VPX) / k;
+        visibleTop = baseY + 4;
+      } else {
+        const cardTop = cr ? cr.top - hr.top : H * 0.62;
+        const nav = $('.nav');
+        const top = (nav ? nav.getBoundingClientRect().bottom - hr.top : 80) + 16;
+        const baseY = cardTop - 18;
+        // substation ~40% of the width; nearest pylons (21 m at Z 80) must stay below the nav
+        const k = Math.max(12, Math.min(32, (W * 0.4) / 22, (baseY - top) / 13.5));   // px per metre
+        const cx = Math.min(W * 0.7, W - 19 * k);
+        F = k * subZ;
+        VPY = baseY - CAMH * k;
+        VPX = cx + 4 * k;
+        subX = (cx - VPX) / k;
+        visibleTop = cardTop - 4;
+      }
+
+      LW = Math.max(1, Math.min(2.4, F / 520));   // strokes grow with the scene so a large substation is not spindly
+      AL = narrow ? 30 : 64;                       // the desktop incoming line is a main element, keep it readable
+      // far layer: perspective ground grid + incoming line
+      fctx.clearRect(0, 0, W, H);
+      curZ = 200;
+      for (let x = -400; x <= 400; x += 25) line(fctx, P(x, 0, 30), P(x, 0, 2000), 0.05, 1);
+      for (let z = 30; z < 600; z *= 1.22) line(fctx, P(-400, 0, z), P(400, 0, z), Math.min(0.08, 6 / z), 1);
+      // horizon haze
+      const haze = fctx.createLinearGradient(0, VPY - 70, 0, VPY + 90);
+      haze.addColorStop(0, 'rgba(70,198,247,0)'); haze.addColorStop(0.45, 'rgba(70,198,247,.09)'); haze.addColorStop(1, 'rgba(70,198,247,0)');
+      fctx.fillStyle = haze; fctx.fillRect(0, VPY - 70, W, 160);
+      // incoming line, far -> near. Desktop: it sweeps in from the left horizon across the whole hero
+      const farPylons = [];
+      if (narrow) for (let z = 330; z >= 70; z -= 37) farPylons.push(pylon(fctx, subX - 1, z));
+      else for (let i = 6; i >= 0; i--) farPylons.push(pylon(fctx, subX - 34 - i * 44, 80 + i * 40));
+
+      // near layer: substation + outgoing line
+      nctx.clearRect(0, 0, W, H);
+      const sub = substation(nctx, subX, subZ);
+      // phones: the outgoing line comes towards the viewer and leaves the screen;
+      // desktop: it recedes to the right horizon and stays inside the frame
+      const outs = narrow
+        ? [pylon(nctx, subX + 16, 32), pylon(nctx, subX + 26, 25), pylon(nctx, subX + 38, 19)]
+        : [0, 1, 2, 3].map(i => pylon(i ? fctx : nctx, subX + 26 + i * 16, 80 + i * 40));
+
+      // conductors and the routes pulses follow (far -> substation -> viewer), one per phase
+      routes = [0, 1, 2].map(ph => {
+        let pts = [];
+        for (let i = 0; i < farPylons.length - 1; i++) {
+          const s = span(farPylons[i][ph], farPylons[i + 1][ph], 10);
+          strokePoly(fctx, s, depthAlpha(farPylons[i][ph][2]) * 0.8, 0.8);
+          pts = pts.concat(s);
+        }
+        const inS = span(farPylons[farPylons.length - 1][ph], sub.entry[ph], 14);
+        strokePoly(nctx, inS, 0.45, 0.9);
+        const [b0, b1] = sub.bus[ph];
+        const last = outs[outs.length - 1][ph];
+        const chain = [sub.exit[ph], ...outs.map(o => o[ph]), narrow ? [last[0] + 14, last[1], 14] : [last[0] + 18, last[1], last[2] + 60]];
+        const outSpans = chain.slice(1).map((q, i) => span(chain[i], q));
+        outSpans.forEach(s => strokePoly(nctx, s, 0.5, 1.1));
+        const farPart = pts.slice(), nearPart = [].concat(inS, [b0, b1], ...outSpans);
+        pts = farPart.concat(nearPart);
+        [[fctx, farPart, 0.06, 2], [nctx, nearPart, 0.1, 3.2]].forEach(([c, part, al, lw]) => {   // energised underglow
+          c.strokeStyle = `rgba(${VOLT},${al})`; c.lineWidth = lw * LW;
+          c.beginPath(); part.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.stroke();
+        });
+        const lens = [0];
+        for (let i = 1; i < pts.length; i++) lens.push(lens[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+        return { pts, lens, total: lens[lens.length - 1] };
+      });
+      // only flash where the scene is clearly visible (the left side fades under the copy)
+      arcs = sub.sites.filter(([a]) => a[1] < visibleTop && (narrow || a[0] > W * 0.55));
+      if (!arcs.length) arcs = sub.sites;
+      // soft bloom of the near layer, computed once
+      glow.width = near.width; glow.height = near.height;
+      gctx.setTransform(1, 0, 0, 1, 0, 0); gctx.clearRect(0, 0, glow.width, glow.height);
+      gctx.filter = 'blur(6px)'; gctx.drawImage(near, 0, 0); gctx.filter = 'none';
+      const per = lite ? 3 : 6;
+      pulses = [];
+      routes.forEach((r, ri) => { for (let i = 0; i < per; i++) pulses.push({ r: ri, d: (r.total * (i + ri / 3)) / per, v: 0.9 + Math.random() * 0.5 }); });
+    }
+
+    const at = (r, d) => {
+      let lo = 0, hi = r.lens.length - 1;
+      while (lo < hi - 1) { const m = (lo + hi) >> 1; if (r.lens[m] < d) lo = m; else hi = m; }
+      const seg = r.lens[hi] - r.lens[lo] || 1, t = (d - r.lens[lo]) / seg;
+      return [r.pts[lo][0] + (r.pts[hi][0] - r.pts[lo][0]) * t, r.pts[lo][1] + (r.pts[hi][1] - r.pts[lo][1]) * t];
+    };
+    // speed and size grow toward the viewer (lower on screen = nearer)
+    const nearness = y => Math.max(0, Math.min(1, (y - VPY) / (H - VPY)));
+
+    function jag(a, b, n = 7, amp = 6) {
+      const pts = [a];
+      for (let i = 1; i < n; i++) {
+        const t = i / n, o = (Math.random() - 0.5) * 2 * amp;
+        const nx = -(b[1] - a[1]), ny = b[0] - a[0], L = Math.hypot(nx, ny) || 1;
+        pts.push([a[0] + (b[0] - a[0]) * t + (nx / L) * o, a[1] + (b[1] - a[1]) * t + (ny / L) * o]);
+      }
+      pts.push(b);
+      return pts;
+    }
+
+    function frame(now) {
+      ctx.clearRect(0, 0, W, H);
+      px.x += (px.tx - px.x) * 0.05; px.y += (px.ty - px.y) * 0.05;
+      ctx.drawImage(far, px.x * 0.4, px.y * 0.4, W, H);
+      ctx.globalAlpha = 0.55; ctx.drawImage(glow, px.x, px.y, W, H); ctx.globalAlpha = 1;
+      ctx.drawImage(near, px.x, px.y, W, H);
+      ctx.save(); ctx.translate(px.x, px.y);
+      ctx.globalCompositeOperation = 'lighter';
+
+      // current pulses
+      for (const p of pulses) {
+        const r = routes[p.r];
+        const [x, y] = at(r, p.d), nr = nearness(y);
+        p.d += p.v * (0.6 + nr * 5.5);
+        if (p.d > r.total) p.d = 0;
+        const rad = 1.2 + nr * 3.6;
+        // light streak running along the conductor (follows the wire's curve)
+        const len = 40 + nr * 180, steps = 10;
+        ctx.lineCap = 'round';
+        for (let i = steps; i > 0; i--) {
+          const d0 = Math.max(0, p.d - (len * i) / steps), d1 = Math.max(0, p.d - (len * (i - 1)) / steps);
+          const [x0, y0] = at(r, d0), [x1, y1] = at(r, d1), k = 1 - i / steps;
+          ctx.strokeStyle = `rgba(${VOLT},${(0.08 + 0.6 * k).toFixed(2)})`; ctx.lineWidth = rad * (0.5 + k);
+          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+        }
+        const g = ctx.createRadialGradient(x, y, 0, x, y, rad * 5);
+        g.addColorStop(0, 'rgba(255,255,255,.95)'); g.addColorStop(0.3, `rgba(${VOLT},.7)`); g.addColorStop(1, `rgba(${VOLT},0)`);
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, rad * 5, 0, 6.283); ctx.fill();
+      }
+
+      // short-circuit arc
+      if (!arc && now > nextArc && arcs.length) {
+        const [a, b] = arcs[(Math.random() * arcs.length) | 0];
+        arc = { a, b, until: now + 320 + Math.random() * 200 };
+        for (let i = 0; i < (lite ? 12 : 30); i++) {
+          sparks.push({ x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, vx: (Math.random() - 0.5) * 3.2, vy: -Math.random() * 2.6, life: 1 });
+        }
+      }
+      if (arc) {
+        const mx = (arc.a[0] + arc.b[0]) / 2, my = (arc.a[1] + arc.b[1]) / 2;
+        const flicker = Math.random() > 0.25 ? 1 : 0.35;
+        const flash = ctx.createRadialGradient(mx, my, 0, mx, my, 260);
+        flash.addColorStop(0, `rgba(210,255,200,${0.42 * flicker})`); flash.addColorStop(0.35, `rgba(120,220,255,${0.12 * flicker})`); flash.addColorStop(1, 'rgba(120,220,255,0)');
+        ctx.fillStyle = flash; ctx.beginPath(); ctx.arc(mx, my, 260, 0, 6.283); ctx.fill();
+        const amp = Math.max(3, Math.hypot(arc.b[0] - arc.a[0], arc.b[1] - arc.a[1]) * 0.35);
+        for (let k = 0; k < 2; k++) {
+          const pts = jag(arc.a, arc.b, 7, amp);
+          ctx.beginPath(); pts.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
+          ctx.strokeStyle = `rgba(${VOLT},.55)`; ctx.lineWidth = 5; ctx.stroke();
+          ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1.4; ctx.stroke();
+        }
+        if (now > arc.until) { arc = null; nextArc = now + 6000 + Math.random() * 3000; }
+      }
+      sparks = sparks.filter(s => s.life > 0);
+      for (const s of sparks) {
+        s.x += s.vx; s.y += s.vy; s.vy += 0.12; s.life -= 0.025;
+        ctx.fillStyle = `rgba(255,${200 + ((s.life * 55) | 0)},150,${s.life})`;
+        ctx.fillRect(s.x, s.y, 2, 2);
+      }
+      ctx.restore();
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    const loop = (now) => {
+      if (!ready && cvs.clientWidth > 0) build();
+      if (running && ready) frame(now);
+      requestAnimationFrame(loop);
+    };
+    build();
+    if (document.fonts) document.fonts.ready.then(build);          // headline width changes once fonts arrive
+    window.addEventListener('resize', () => { clearTimeout(build._t); build._t = setTimeout(build, 150); });
+    if (reduced) { if (ready) frame(0); return; }
+    const hero = $('#hero');
+    hero.addEventListener('pointermove', (e) => {
+      const r = hero.getBoundingClientRect();
+      px.tx = ((e.clientX - r.left) / r.width - 0.5) * -24;
+      px.ty = ((e.clientY - r.top) / r.height - 0.5) * -12;
+    });
+    hero.addEventListener('pointerleave', () => { px.tx = px.ty = 0; });
+    new IntersectionObserver(([en]) => { running = en.isIntersecting && !document.hidden; }).observe(cvs);
+    document.addEventListener('visibilitychange', () => { running = !document.hidden; });
+    nextArc = performance.now() + 1500;
+    requestAnimationFrame(loop);
+  })();
+
+  // hero parallax out
+  gsap.to('.hero__grid', { yPercent: -18, autoAlpha: 0.25, ease: 'none', scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: true } });
+
+  // ------------------------------------------------------------------ clock, live wave, countdown
+  const clock = $('#clock');
+  const tashkent = new Intl.DateTimeFormat('ru-RU', { timeZone: 'Asia/Tashkent', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const pad = n => String(n).padStart(2, '0');
+  const tick = () => { if (clock) clock.textContent = L.tashkent + ' ' + tashkent.format(new Date()); };
+  tick();
+  setInterval(tick, 1000);
+
+  // ------------------------------------------------------------------ live energy counter (Ulug'nor GES)
+  // Estimate from the station's real annual output (5.2 GWh) since launch in August 2024.
+  const LIVE = { start: Date.parse('2024-08-15T00:00:00+05:00'), perSec: 5.2e6 / (365.25 * 86400), co2: 4700 / 5.2e6, coal: 2000 / 5.2e6 };
+  const liveKwh = $$('[data-live-kwh]'), liveCo2 = $$('[data-live-co2]'), liveCoal = $$('[data-live-coal]');
+  const tickLive = (force) => {
+    if (document.hidden && force !== true) return;   // no work in background tabs
+    const kwh = (Date.now() - LIVE.start) / 1000 * LIVE.perSec;
+    const whole = fmt(Math.floor(kwh)), frac = Math.floor((kwh % 1) * 10);
+    liveKwh.forEach(el => { el.innerHTML = `${whole}<small>,${frac}</small>`; });
+    liveCo2.forEach(el => { el.textContent = fmt(kwh * LIVE.co2); });
+    liveCoal.forEach(el => { el.textContent = fmt(kwh * LIVE.coal); });
+  };
+  if (liveKwh.length) { tickLive(true); setInterval(tickLive, reduced ? 5000 : 200); }
+
+  // ------------------------------------------------------------------ marquee: scroll velocity
+  const marquee = $('#marquee');
+  if (marquee && !reduced && marquee.getAnimations) {
+    const anim = marquee.getAnimations()[0];
+    const skew = gsap.quickTo(marquee, 'skewX', { duration: 0.5, ease: 'power3' });
+    ScrollTrigger.create({
+      onUpdate: (self) => {
+        const v = self.getVelocity();
+        skew(clamp(v / -260, -8, 8));
+        if (anim) anim.playbackRate = (self.direction < 0 ? -1 : 1) * (1 + Math.min(Math.abs(v) / 500, 5));
+        clearTimeout(marquee._t);
+        marquee._t = setTimeout(() => { skew(0); if (anim) gsap.to(anim, { playbackRate: self.direction < 0 ? -1 : 1, duration: 0.8 }); }, 120);
+      },
+    });
+  }
+
+  // ------------------------------------------------------------------ generic reveals
+  const mm = gsap.matchMedia();
+  if (!reduced) {
+    splits.forEach((words, el) => {
+      if (el === heroTitle) return;
+      gsap.from(words, { yPercent: 115, rotate: 3, duration: 1.3, stagger: 0.045, scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
+    });
+    ScrollTrigger.batch('[data-reveal]', {
+      start: 'top 88%', once: true,
+      onEnter: els => gsap.fromTo(els, { y: 48, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.1, stagger: 0.09, overwrite: true }),
+    });
+    // hide before they enter — only for elements still below the fold
+    $$('[data-reveal]').forEach(el => { if (el.getBoundingClientRect().top > window.innerHeight) gsap.set(el, { autoAlpha: 0 }); });
+  }
+
+  // manifesto: words light up as you read
+  const manifesto = $('#manifesto');
+  if (manifesto) {
+    const words = splitWords(manifesto);
+    words.forEach(w => w.classList.add('mw'));
+    if (!reduced) {
+      gsap.fromTo(words, { color: '#C2CEDF' }, {
+        color: '#0B1B33', ease: 'none', stagger: 0.12,
+        scrollTrigger: { trigger: manifesto, start: 'top 78%', end: 'bottom 45%', scrub: 0.6 },
+      });
+      // accent words
+      words.filter(w => /^(elektr|yoqilg'i|kalit)/i.test(w.textContent)).forEach(w => {
+        gsap.to(w, { color: '#004AAD', ease: 'none', scrollTrigger: { trigger: w, start: 'top 60%', end: 'top 55%', scrub: true } });
+      });
+    }
+  }
+
+  // counters
+  $$('[data-count]').forEach((el) => {
+    const end = +el.dataset.count, dec = +(el.dataset.dec || 0);
+    const o = { v: 0 };
+    if (reduced) return;
+    ScrollTrigger.create({
+      trigger: el, start: 'top 90%', once: true,
+      onEnter: () => gsap.fromTo(o, { v: 0 }, { v: end, duration: end > 5 ? 2 : 1.2, ease: 'power3.out', onUpdate: () => { el.textContent = fmt(o.v, dec); } }),
+    });
+  });
+  // eco bars grow in
+  if (!reduced) $$('.eco__bar').forEach(bar => gsap.from($$('i', bar), { scaleX: 0, duration: 1.4, stagger: 0.15, ease: 'power3.out', scrollTrigger: { trigger: bar, start: 'top 90%', once: true } }));
+
+  // ------------------------------------------------------------------ how it works (isometric model)
+  const dia = $('#dia');
+  const diaStep = $('#diaStep');
+  const hsteps = $$('.hstep');
+  const PHOTOS = ['assets/gallery/ges-05-sm.webp', 'assets/timeline/tl-10-sm.webp', 'assets/gallery/ges-07-sm.webp',
+    'assets/gallery/ges-10-sm.webp', 'assets/how/how-5.webp'].map((src, i) => [SITE_BASE + src, L.photos[i]]);
+  let currentStep = 0, camKey = '0';
+  if (dia) {
+    const cams = JSON.parse(dia.dataset.cams);
+    // label scale: keep annotation text ~12px on screen whatever the camera zoom
+    const kFor = vb => (+vb.split(' ')[2] / Math.max(dia.clientWidth, 1)).toFixed(3);
+    const fill = $('#dvClipRect');
+    const photo = $('#diaPhoto'), pimgs = $$('img', photo), pcap = $('#diaPhotoCap');
+    let front = 0;
+    // Cameras are authored for a 1000x640 frame. On a taller frame (phones) close-ups are
+    // cropped at the sides so the subject gets bigger; the overview is expanded instead.
+    const fit = (key) => {
+      const [x, y, w, h] = cams[key].split(' ').map(Number);
+      const a = dia.clientWidth / Math.max(dia.clientHeight, 1);
+      if (!a || Math.abs(a - w / h) < 0.01) return cams[key];
+      if (a < w / h && key !== '0') { const w2 = h * a; return `${x + (w - w2) / 2} ${y} ${w2} ${h}`; }
+      if (a < w / h) { const h2 = w / a; return `${x} ${y - (h2 - h) / 2} ${w} ${h2}`; }
+      const h2 = w / a; return `${x} ${y + (h - h2) / 2} ${w} ${h2}`;
+    };
+    const applyCam = (key, d) => {
+      const vb = fit(key);
+      gsap.to(dia, { attr: { viewBox: vb }, '--k': kFor(vb), duration: d, ease: 'power3.inOut', overwrite: 'auto' });
+    };
+    applyCam('0', 0);
+    let rz;
+    window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => applyCam(camKey, 0), 150); });
+
+    const camTo = (key) => {
+      if (key === camKey || !cams[key]) return;
+      camKey = key;
+      applyCam(key, reduced ? 0 : 1.7);
+    };
+    const diaName = $('#diaName');
+    const showPhoto = (n) => {
+      const [src, cap] = PHOTOS[n - 1] || [];
+      if (!src || new URL(pimgs[front].dataset.src || '', location.href).href === src) return;
+      const back = pimgs[1 - front];
+      const swap = () => { back.classList.remove('is-out'); pimgs[front].classList.add('is-out'); front = 1 - front; };
+      back.alt = cap; back.dataset.src = src; pcap.textContent = cap;
+      if (back.getAttribute('src') === src && back.complete) swap();
+      else { back.onload = swap; back.src = src; }
+      if (PHOTOS[n]) new Image().src = PHOTOS[n][0];
+    };
+    const setStep = (n) => {
+      if (n === currentStep) return;
+      const prev = currentStep;
+      currentStep = n;
+      for (let i = 1; i <= 5; i++) dia.classList.toggle('on-' + i, i <= n);
+      dia.dataset.step = n;
+      hsteps.forEach(s => s.classList.toggle('is-active', +s.dataset.step === n));
+      diaStep.textContent = pad(n) + ' / 05';
+      const h = $('h3', hsteps[n - 1]);
+      if (diaName && h) diaName.textContent = h.textContent;
+      gsap.fromTo(diaStep, { y: 8, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.5 });
+      gsap.to(fill, { attr: n >= 2 ? { x: 350, width: 600 } : { x: 950, width: 0 }, duration: reduced ? 0 : (n >= 2 && prev < 2 ? 2.6 : 0.9), ease: 'power2.inOut', overwrite: true });
+      showPhoto(n);
+    };
+    const go = (n) => { setStep(n); camTo(String(n)); };
+
+    setStep(1);                       // at rest: model readable, camera on the whole scene
+    hsteps.forEach((s) => {
+      ScrollTrigger.create({
+        trigger: s, start: 'top 62%', end: 'bottom 62%',
+        onEnter: () => go(+s.dataset.step),
+        onEnterBack: () => go(+s.dataset.step),
+      });
+    });
+    ScrollTrigger.create({ trigger: '#howSteps', start: 'top 62%', onLeaveBack: () => camTo('0') });
+    gsap.to('#diaBar', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '#howSteps', start: 'top 62%', end: 'bottom 62%', scrub: true } });
+    if (reduced) { for (let i = 1; i <= 5; i++) dia.classList.add('on-' + i); fill.setAttribute('x', 350); fill.setAttribute('width', 600); }
+  }
+
+  // ------------------------------------------------------------------ project films: load near the viewport, pause away from it
+  $$('.pcard__film').forEach((v) => new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !reduced && !lite) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+  }, { rootMargin: '200px' }).observe(v));
+
+  // ------------------------------------------------------------------ project ripples
+  $$('canvas.ripple').forEach((cvs) => {
+    const ctx = cvs.getContext('2d');
+    const [c1, c2] = cvs.dataset.ripple.split(',');
+    let w, h, rings = [], bubbles = [], last = 0, on = false;
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+      w = cvs.clientWidth; h = cvs.clientHeight;
+      cvs.width = w * dpr; cvs.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const hexA = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+    const frame = (ts) => {
+      if (on) {
+        if (ts - last > 1300) { rings.push({ r: 20, c: rings.length % 2 ? c2 : c1 }); last = ts; }
+        if (Math.random() < 0.25) bubbles.push({ x: Math.random() * w, y: h + 6, r: 1 + Math.random() * 2.4, v: 0.3 + Math.random() * 0.9 });
+        ctx.clearRect(0, 0, w, h);
+        const cx = w / 2, cy = h / 2 + 10, max = Math.hypot(w, h) * 0.6;
+        rings = rings.filter(rg => rg.r < max);
+        for (const rg of rings) {
+          rg.r += 0.9;
+          ctx.beginPath(); ctx.ellipse(cx, cy, rg.r, rg.r * 0.42, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = hexA(rg.c, 0.55 * (1 - rg.r / max)); ctx.lineWidth = 1.6; ctx.stroke();
+        }
+        bubbles = bubbles.filter(b => b.y > -10);
+        for (const b of bubbles) {
+          b.y -= b.v; b.x += Math.sin(b.y * 0.03) * 0.3;
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fill();
+        }
+      }
+      requestAnimationFrame(frame);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    new IntersectionObserver(([e]) => { on = e.isIntersecting && !reduced; }).observe(cvs);
+    requestAnimationFrame(frame);
+  });
+
+  mm.add('(min-width: 901px)', () => {
+    const cards = $$('[data-pcard]');
+    cards.forEach((card, i) => {
+      const next = cards[i + 1];
+      if (next) {
+        gsap.fromTo(card, { scale: 1, filter: 'brightness(1)' }, { scale: 0.93, filter: 'brightness(0.82)', ease: 'none', scrollTrigger: { trigger: next, start: 'top bottom', end: 'top 120px', scrub: true } });
+      }
+      gsap.fromTo($('.pcard__logo', card), { y: 40 }, { y: -40, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+  });
+  // phones: no sticky stack, so each card grows into place and its logo floats
+  mm.add('(max-width: 900px)', () => {
+    if (reduced) return;
+    $$('[data-pcard]').forEach((card) => {
+      gsap.fromTo(card, { scale: 0.9, y: 50, autoAlpha: 0.35 }, { scale: 1, y: 0, autoAlpha: 1, ease: 'none', scrollTrigger: { trigger: card, start: 'top 98%', end: 'top 50%', scrub: 0.6 } });
+      gsap.fromTo($('.pcard__logo', card), { y: 26, scale: 0.9 }, { y: -26, scale: 1.05, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } });
+    });
+  });
+
+  // ------------------------------------------------------------------ gallery
+  const galTrack = $('#galTrack'), galVp = $('#galVp'), galBar = $('#galBar'), galNow = $('#galNow');
+  const galItems = $$('.gph');
+  const setGal = (prog) => {
+    gsap.set(galBar, { scaleX: clamp(prog, 0, 1) });
+    galNow.textContent = pad(Math.round(clamp(prog, 0, 1) * (galItems.length - 1)) + 1);
+  };
+  if (galTrack) {
+    mm.add('(min-width: 901px)', () => {
+      if (reduced) return;
+      const dist = () => Math.max(0, galTrack.scrollWidth - galVp.clientWidth);
+      const tween = gsap.to(galTrack, {
+        x: () => -dist(), ease: 'none',
+        scrollTrigger: {
+          trigger: '.gallery__pin', start: 'top top', end: () => '+=' + dist(),
+          pin: true, scrub: 1, invalidateOnRefresh: true, anticipatePin: 1,
+          onUpdate: self => setGal(self.progress),
+        },
+      });
+      $$('.gph__img img', galTrack).forEach((img) => {
+        gsap.fromTo(img, { xPercent: -6 }, {
+          xPercent: 6, ease: 'none',
+          scrollTrigger: { trigger: img.closest('.gph'), containerAnimation: tween, start: 'left right', end: 'right left', scrub: true },
+        });
+      });
+      gsap.from(galItems, { y: 80, autoAlpha: 0, duration: 1.2, stagger: 0.08, scrollTrigger: { trigger: '.gallery__pin', start: 'top 70%', once: true } });
+    });
+    mm.add('(max-width: 900px)', () => {
+      const onS = () => {
+        setGal(galVp.scrollLeft / Math.max(1, galVp.scrollWidth - galVp.clientWidth));
+        if (galVp.scrollLeft > 30) $('#galHint')?.classList.add('is-done');
+      };
+      galVp.addEventListener('scroll', onS, { passive: true });
+      // one gentle nudge the first time the strip is seen, so people know it swipes
+      if (!reduced) {
+        const io = new IntersectionObserver(([e]) => {
+          if (!e.isIntersecting) return;
+          io.disconnect();
+          const o = { x: 0 };
+          const to = () => galVp.scrollTo({ left: o.x, behavior: 'instant' });
+          galVp.style.scrollSnapType = 'none';      // snapping would cancel the nudge
+          gsap.timeline({ delay: 0.5, onComplete: () => { galVp.style.scrollSnapType = ''; } })
+            .to(o, { x: 90, duration: 0.7, ease: 'power2.out', onUpdate: to })
+            .to(o, { x: 0, duration: 0.9, ease: 'power3.inOut', onUpdate: to });
+        }, { threshold: 0.6 });
+        io.observe(galVp);
+      }
+      return () => galVp.removeEventListener('scroll', onS);
+    });
+
+    // lightbox
+    const lb = $('#lb'), lbImg = $('#lbImg'), lbCap = $('#lbCap'), lbCount = $('#lbCount');
+    const shots = galItems.map(f => { const im = $('img', f); return { src: im.getAttribute('src'), alt: im.alt }; });
+    let cur = 0, lastFocus = null;
+    const preload = i => { const im = new Image(); im.src = shots[(i + shots.length) % shots.length].src; };
+    const paint = (i) => {
+      cur = (i + shots.length) % shots.length;
+      lbImg.src = shots[cur].src; lbImg.alt = shots[cur].alt;
+      lbCap.textContent = shots[cur].alt;
+      lbCount.textContent = pad(cur + 1) + ' / ' + pad(shots.length);
+      preload(cur + 1); preload(cur - 1);
+    };
+    const go = (dir) => {
+      gsap.to(lbImg, { x: -dir * 50, autoAlpha: 0, duration: 0.22, ease: 'power2.in', onComplete: () => {
+        paint(cur + dir);
+        gsap.fromTo(lbImg, { x: dir * 50, autoAlpha: 0 }, { x: 0, autoAlpha: 1, duration: 0.5, ease: 'power3.out' });
+      } });
+    };
+    const openLb = (i) => {
+      lastFocus = document.activeElement;
+      paint(i); lb.hidden = false; lenis?.stop();
+      gsap.fromTo(lb, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'power2.out' });
+      gsap.fromTo(lbImg, { scale: 0.92, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.7, ease: 'expo.out' });
+      $('#lbClose').focus({ preventScroll: true });
+    };
+    const closeLb = () => {
+      gsap.to(lb, { autoAlpha: 0, duration: 0.3, onComplete: () => { lb.hidden = true; lenis?.start(); lastFocus?.focus({ preventScroll: true }); } });
+    };
+    $$('.gph__btn').forEach(b => b.addEventListener('click', () => openLb(+b.dataset.i)));
+    $('#lbClose').addEventListener('click', closeLb);
+    $('#lbPrev').addEventListener('click', () => go(-1));
+    $('#lbNext').addEventListener('click', () => go(1));
+    lb.addEventListener('click', (e) => { if (e.target === lb || e.target.id === 'lbStage') closeLb(); });
+    document.addEventListener('keydown', (e) => {
+      if (lb.hidden) return;
+      if (e.key === 'Escape') closeLb();
+      if (e.key === 'ArrowRight') go(1);
+      if (e.key === 'ArrowLeft') go(-1);
+    });
+    let sx = null;
+    $('#lbStage').addEventListener('pointerdown', (e) => { sx = e.clientX; });
+    $('#lbStage').addEventListener('pointerup', (e) => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); });
+  }
+
+  // progress bar
+  $$('[data-progress-bar]').forEach((bar) => {
+    const num = $('[data-progress]', bar.closest('.progress'));
+    const end = +num.dataset.progress;
+    const o = { v: 0 };
+    gsap.set(bar, { scaleX: 0 });
+    ScrollTrigger.create({
+      trigger: bar, start: 'top 92%', once: true,
+      onEnter: () => {
+        gsap.to(bar, { scaleX: 1, duration: 2, ease: 'power3.out' });
+        gsap.to(o, { v: end, duration: 2, ease: 'power3.out', onUpdate: () => { num.textContent = Math.round(o.v); } });
+      },
+    });
+  });
+
+  // ------------------------------------------------------------------ services: spotlight + tilt
+  $$('.svc').forEach((card) => {
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      card.style.setProperty('--my', `${e.clientY - r.top}px`);
+    });
+  });
+  if (finePointer && !reduced) {
+    $$('[data-tilt]').forEach((el) => {
+      const rx = gsap.quickTo(el, 'rotationX', { duration: 0.6, ease: 'power3' });
+      const ry = gsap.quickTo(el, 'rotationY', { duration: 0.6, ease: 'power3' });
+      gsap.set(el, { transformPerspective: 1200 });
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        ry(((e.clientX - r.left) / r.width - 0.5) * 7);
+        rx(-((e.clientY - r.top) / r.height - 0.5) * 7);
+      });
+      el.addEventListener('pointerleave', () => { rx(0); ry(0); });
+    });
+  }
+
+  // ------------------------------------------------------------------ timeline
+  const tlFill = $('#tlFill');
+  if (tlFill) {
+    gsap.to(tlFill, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '#timeline', start: 'top 65%', end: 'bottom 65%', scrub: true } });
+    $$('.tl__item').forEach((it) => {
+      ScrollTrigger.create({ trigger: it, start: 'top 65%', onToggle: self => it.classList.toggle('is-on', self.isActive || self.progress === 1), end: 'max' });
+    });
+  }
+
+  // ------------------------------------------------------------------ chronicle
+  const chronFill = $('#chronFill');
+  if (chronFill) {
+    gsap.to(chronFill, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '#chron', start: 'top 70%', end: 'bottom 70%', scrub: true } });
+    $$('.ci').forEach(it => ScrollTrigger.create({ trigger: it, start: 'top 72%', end: 'max', onToggle: self => it.classList.toggle('is-on', self.isActive) }));
   }
 
   // ------------------------------------------------------------------ calculator
   const inQ = $('#inQ'), inH = $('#inH'), inT = $('#inT');
+  const out = { P: $('#rP'), E: $('#rE'), R: $('#rR'), Hh: $('#rHh'), C: $('#rC') };
+  const arc = $('#gaugeArc');
+  const PMAX = 9.81 * 10 * 30 * CALC.eff;
+  const shown = { P: 0, E: 0, R: 0, Hh: 0, C: 0 };
   let lastCalc = null;
+
+  // gauge ticks
+  const ticks = $('#gaugeTicks');
+  if (ticks) {
+    for (let i = 0; i <= 10; i++) {
+      const a = Math.PI - (i / 10) * Math.PI;
+      const r1 = 108, r2 = i % 5 === 0 ? 118 : 114;
+      const l = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      l.setAttribute('x1', (120 + Math.cos(a) * r1).toFixed(1)); l.setAttribute('y1', (130 - Math.sin(a) * r1).toFixed(1));
+      l.setAttribute('x2', (120 + Math.cos(a) * r2).toFixed(1)); l.setAttribute('y2', (130 - Math.sin(a) * r2).toFixed(1));
+      ticks.appendChild(l);
+    }
+  }
+  const fillRange = (el) => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min)) * 100 + '%');
+
+  function calc(animate = true) {
+    const Q = +inQ.value, H = +inH.value, T = Math.max(0, +inT.value || 0);
+    const P = 9.81 * Q * H * CALC.eff;
+    const E = P * 8760 * CALC.load;
+    const target = { P, E, R: (E * T) / 1e6, Hh: E / CALC.household, C: (E * CALC.co2) / 1000 };
+    lastCalc = { Q, H, ...target };
+    $('#outQ').textContent = fmt(Q, 1) + L.uQ;
+    $('#outH').textContent = fmt(H, H % 1 ? 1 : 0) + L.uH;
+    fillRange(inQ); fillRange(inH);
+    gsap.to(shown, { ...target, duration: animate ? 0.9 : 0, ease: 'power3.out', overwrite: true, onUpdate: renderCalc });
+    gsap.to(arc, { attr: { 'stroke-dashoffset': 1 - Math.sqrt(clamp(P / PMAX, 0, 1)) }, duration: animate ? 1 : 0, ease: 'power3.out', overwrite: true });
+    if (!animate) { Object.assign(shown, target); renderCalc(); }
+  }
+  function renderCalc() {
+    out.P.textContent = fmt(shown.P, shown.P < 100 ? 1 : 0);
+    out.E.textContent = fmt(shown.E);
+    out.R.textContent = fmt(shown.R, shown.R < 100 ? 1 : 0);
+    out.Hh.textContent = fmt(shown.Hh);
+    out.C.textContent = fmt(shown.C, shown.C < 100 ? 1 : 0);
+  }
   if (inQ) {
-    const out = { P: $('#rP'), E: $('#rE'), R: $('#rR'), Hh: $('#rHh'), C: $('#rC'), Cap: $('#rCap'), Pay: $('#rPay') };
-    const rig = $('#rigWrap'), water = $('#rigWater'), PMAX = 9.81 * 10 * 30 * CALC.eff;
-    // the rotor spins only while the rig is on screen
-    io(([e]) => rig.classList.toggle('is-run', e.isIntersecting)).observe(rig);
-    const shown = { P: 0, E: 0, R: 0, Hh: 0, C: 0 };
-    let from = null, target = null, t0 = 0, raf = 0;
-    const fillRange = (el) => el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min)) * 100 + '%');
-    const render = () => {
-      out.P.textContent = fmt(shown.P, shown.P < 100 ? 1 : 0);
-      out.E.textContent = fmt(shown.E);
-      out.R.textContent = fmt(shown.R, shown.R < 100 ? 1 : 0);
-      out.Hh.textContent = fmt(shown.Hh);
-      out.C.textContent = fmt(shown.C, shown.C < 100 ? 1 : 0);
-      // project cost and payback from our own plants' price per kW (a range, not a quote)
-      const [lo, hi] = CALC.capex.map(c => shown.P * c);
-      out.Cap.textContent = shown.P > 0 ? (hi >= 1e6 ? fmt(lo / 1e6, 1) + '–' + fmt(hi / 1e6, 1) + L.usdM : fmt(lo / 1000) + '–' + fmt(hi / 1000) + L.usdK) : '—';
-      out.Pay.textContent = shown.R > 0 ? fmt(lo * CALC.usd / (shown.R * 1e6), 1) + '–' + fmt(hi * CALC.usd / (shown.R * 1e6), 1) + L.yr : '—';
-    };
-    const step = (now) => {
-      const k = clamp((now - t0) / 700, 0, 1), e = 1 - Math.pow(1 - k, 3);
-      Object.keys(shown).forEach((key) => { shown[key] = from[key] + (target[key] - from[key]) * e; });
-      render();
-      raf = k < 1 ? requestAnimationFrame(step) : 0;
-    };
-    const calc = (animate) => {
-      const Q = clamp(+inQ.value || 0.1, 0.1, 10), H = clamp(+inH.value || 1, 1, 30), T = clamp(Math.round(+inT.value || 0), 0, 10000);
-      $('#rRl').textContent = T === 1000 ? L.rSell : L.rSave;
-      const P = 9.81 * Q * H * CALC.eff, E = P * 8760 * CALC.load;
-      target = { P, E, R: (E * T) / 1e6, Hh: E / CALC.household, C: (E * CALC.co2) / 1000 };
-      lastCalc = { Q, H, ...target };
-      $('#outQ').textContent = fmt(Q, 1) + L.uQ;
-      $('#outH').textContent = fmt(H, H % 1 ? 1 : 0) + L.uH;
-      fillRange(inQ); fillRange(inH);
-      // the rig: water depth follows Q, the fall follows H, rotor speed and the bolt follow P
-      const depth = 14 + (Q / 10) * 96;
-      water.setAttribute('y', String(160 - depth)); water.setAttribute('height', String(depth));
-      rig.style.setProperty('--fw', (3 + (Q / 10) * 12).toFixed(1));
-      const share = Math.sqrt(clamp(P / PMAX, 0, 1));
-      rig.style.setProperty('--spin', (2.6 - share * 2.35).toFixed(2) + 's');
-      rig.style.setProperty('--glow', (0.25 + share * 0.75).toFixed(2));
-      $('#rigH').textContent = 'H = ' + fmt(H, H % 1 ? 1 : 0) + L.uH;
-      if (!animate || reduced) { Object.assign(shown, target); render(); return; }
-      from = { ...shown }; t0 = performance.now();
-      if (!raf) raf = requestAnimationFrame(step);
-    };
-    [inQ, inH, inT].forEach(el => el.addEventListener('input', () => calc(true)));
-    const tariffs = $$('.tariff');
-    const syncTariff = () => tariffs.forEach(b => b.classList.toggle('is-on', +b.dataset.t === +inT.value));
-    tariffs.forEach(b => b.addEventListener('click', () => { inT.value = b.dataset.t; syncTariff(); calc(true); }));
+    [inQ, inH, inT].forEach(el => el.addEventListener('input', () => calc()));
+    const tariffBtns = $$('.tariff');
+    const syncTariff = () => tariffBtns.forEach(b => b.classList.toggle('is-on', +b.dataset.t === +inT.value));
+    tariffBtns.forEach(b => b.addEventListener('click', () => { inT.value = b.dataset.t; syncTariff(); calc(); }));
     inT.addEventListener('input', syncTariff);
-    inT.addEventListener('change', () => { inT.value = clamp(Math.round(+inT.value || 0), 0, 10000); syncTariff(); calc(true); });
     calc(false);
+    // first look: numbers stay visible at rest, then sweep up from zero when the section arrives
+    if (!reduced) {
+      ScrollTrigger.create({
+        trigger: '.calc__out', start: 'top 80%', once: true,
+        onEnter: () => { Object.keys(shown).forEach(k => { shown[k] = 0; }); gsap.set(arc, { attr: { 'stroke-dashoffset': 1 } }); calc(true); },
+      });
+    }
     $('#calcSend').addEventListener('click', () => {
       const c = lastCalc;
       $('#fMsg').value = L.calcMsg(fmt(c.Q, 1), fmt(c.H, 1), fmt(c.P), fmt(c.E));
-      $('#contact').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-      setTimeout(() => $('#fName').focus({ preventScroll: true }), 700);
+      scrollToEl($('#contact'));
+      setTimeout(() => $('#fName').focus({ preventScroll: true }), 1200);
       toast(L.calcAdded);
-      track('calc');
     });
   }
+
+  // ------------------------------------------------------------------ FAQ accordion
+  $$('.acc__item').forEach((d) => {
+    const sum = $('summary', d), body = $('.acc__body', d);
+    sum.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (d.open) {
+        gsap.to(body, { height: 0, duration: 0.5, ease: 'power3.inOut', onComplete: () => { d.open = false; gsap.set(body, { clearProps: 'height' }); } });
+      } else {
+        d.open = true;
+        gsap.fromTo(body, { height: 0 }, { height: body.scrollHeight, duration: 0.6, ease: 'power3.out', onComplete: () => gsap.set(body, { clearProps: 'height' }) });
+        gsap.fromTo($('p', body), { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, delay: 0.1 });
+      }
+    });
+  });
 
   // ------------------------------------------------------------------ industry news: topic filter + "show more"
   const news = $('#news'), newsList = $('#newsList');
   if (news && newsList) {
     const cards = $$('.ncard', newsList), chips = $$('.nchip', news), moreBtn = $('#newsMore');
     let expanded = false, topic = 'all';
+    const show = (els) => {
+      if (!reduced && els.length) gsap.fromTo(els, { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.6, stagger: 0.05, overwrite: true });
+      ScrollTrigger.refresh();
+    };
+    // a topic shows every matching item; "all" goes back to the short list unless it was expanded
     const apply = () => {
       cards.forEach(c => c.classList.toggle('is-out', topic !== 'all' && c.dataset.tag !== topic));
       news.classList.toggle('is-all', topic !== 'all' || expanded);
       if (moreBtn) moreBtn.hidden = topic !== 'all';
+      show(cards.filter(c => c.offsetParent));
     };
     chips.forEach(chip => chip.addEventListener('click', () => {
       topic = chip.dataset.tag;
-      chips.forEach((c) => { c.classList.toggle('is-on', c === chip); c.setAttribute('aria-pressed', String(c === chip)); });
+      chips.forEach(c => { c.classList.toggle('is-on', c === chip); c.setAttribute('aria-pressed', String(c === chip)); });
       apply();
     }));
     if (moreBtn) {
@@ -407,179 +996,226 @@ const L = {
         expanded = !expanded;
         moreBtn.setAttribute('aria-expanded', String(expanded));
         label.textContent = expanded ? moreBtn.dataset.less : moreText;
-        apply();
+        news.classList.toggle('is-all', expanded);
+        if (expanded) show($$('.ncard--more', newsList));
+        else { ScrollTrigger.refresh(); if (newsList.getBoundingClientRect().top < 0) scrollToEl(news); }
       });
     }
   }
 
-  // ------------------------------------------------------------------ analytics (Yandex Metrika)
-  // Off until YM_ID is set: then the counter loads after the page and key actions count as goals.
-  const YM_ID = 0;
-  function track(goal) { if (YM_ID && window.ym) window.ym(YM_ID, 'reachGoal', goal); }
-  if (YM_ID) {
-    window.ym = window.ym || function () { (window.ym.a = window.ym.a || []).push(arguments); };
-    window.ym.l = Date.now();
-    window.ym(YM_ID, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true });
-    const tag = document.createElement('script'); tag.async = true; tag.src = 'https://mc.yandex.ru/metrika/tag.js';
-    addEventListener('load', () => document.head.appendChild(tag), { once: true });
-    document.addEventListener('click', (e) => {
-      const a = e.target.closest('a[href]'); if (!a) return;
-      if (a.href.startsWith('tel:')) track('call'); else if (a.hostname === 't.me') track('telegram');
-    });
-  }
+  // ------------------------------------------------------------------ business card
+  $$('.vcard').forEach((vcard) => {
+    const flip = () => vcard.classList.toggle('is-flipped');
+    vcard.addEventListener('click', flip);
+    vcard.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); } });
+    if (finePointer && !reduced) {
+      const rx = gsap.quickTo(vcard, 'rotationX', { duration: 0.7, ease: 'power3' });
+      const ry = gsap.quickTo(vcard, 'rotationY', { duration: 0.7, ease: 'power3' });
+      gsap.set(vcard, { transformPerspective: 900 });
+      vcard.addEventListener('pointermove', (e) => {
+        const r = vcard.getBoundingClientRect();
+        const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+        ry(px * 16); rx(-py * 16);
+        vcard.style.setProperty('--shine', `${px * 120}%`);
+      });
+      vcard.addEventListener('pointerleave', () => { rx(0); ry(0); vcard.style.setProperty('--shine', '-60%'); });
+    }
+  });
+  if (!reduced && $('.team')) gsap.from('.vcard', { y: 80, rotationX: 30, autoAlpha: 0, duration: 1.4, stagger: 0.15, scrollTrigger: { trigger: '.team', start: 'top 88%', once: true } });
 
-  // ------------------------------------------------------------------ toast + copy
+  // ------------------------------------------------------------------ connectivity notice
+  window.addEventListener('offline', () => toast(L.offline));
+  window.addEventListener('online', () => toast(L.online));
+
+  // ------------------------------------------------------------------ copy + toast
   const toastEl = $('#toast');
   function toast(msg) {
     toastEl.textContent = msg;
     toastEl.classList.add('is-on');
-    clearTimeout(toast.t);
-    toast.t = setTimeout(() => toastEl.classList.remove('is-on'), 2600);
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toastEl.classList.remove('is-on'), 2600);
   }
-  const copyText = text => (navigator.clipboard && navigator.clipboard.writeText
-    ? navigator.clipboard.writeText(text).then(() => true, () => false) : Promise.resolve(false));
-  addEventListener('offline', () => toast(L.offline));
-  addEventListener('online', () => toast(L.online));
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(() => true, () => false);
+    return Promise.resolve(false);
+  }
+  $$('[data-copy]').forEach((b) => {
+    b.addEventListener('click', () => {
+      copyText(b.dataset.copy).then(ok => toast(ok ? L.copied + b.dataset.copy : L.copyFail));
+    });
+  });
 
-  // ------------------------------------------------------------------ enquiry form → our Telegram bot (tools/ariza), else a Telegram chat with the text ready
-  // Cloudflare Worker address once it is deployed (tools/ariza/README.md); empty: the Telegram chat way only.
-  const LEAD_API = '';
+  // ------------------------------------------------------------------ lead form
   const form = $('#leadForm');
   if (form) {
-    const err = $('#leadErr'), ok = $('#leadOk'), txt = $('#leadText'), send = $('#leadSend');
-    const fields = { name: $('#fName'), phone: $('#fPhone'), region: $('#fRegion') };
-    // which texts are shown: "bot" (the lead goes straight to us) or "tg" (the visitor sends it in Telegram)
-    const via = (scope, mode) => $$('[data-via]', scope).forEach((el) => { el.hidden = el.dataset.via !== mode; });
-    if (LEAD_API) via(form, 'bot');
-    let busy = false;
-    Object.values(fields).forEach(f => f.addEventListener('input', () => { f.parentElement.classList.remove('is-bad'); f.removeAttribute('aria-invalid'); }));
-    form.addEventListener('submit', async (e) => {
+    const err = $('#leadErr'), ok = $('#leadOk'), txt = $('#leadText');
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      if (busy) return;
-      const name = fields.name.value.trim(), phone = fields.phone.value.trim(), region = fields.region.value;
+      const name = $('#fName').value.trim();
+      const phone = $('#fPhone').value.trim();
+      const region = $('#fRegion').value;
       const source = (form.querySelector('input[name="source"]:checked') || {}).value || '';
       const msg = $('#fMsg').value.trim();
-      const bad = [];
-      if (name.length < 2) bad.push([fields.name, L.errName]);
-      if (phone.replace(/\D/g, '').length < 9) bad.push([fields.phone, L.errPhone]);
-      if (!region) bad.push([fields.region, L.errRegion]);
-      Object.values(fields).forEach((f) => { f.parentElement.classList.remove('is-bad'); f.removeAttribute('aria-invalid'); });
-      if (bad.length) {
-        bad.forEach(([f]) => { f.parentElement.classList.add('is-bad'); f.setAttribute('aria-invalid', 'true'); f.setAttribute('aria-describedby', 'leadErr'); });
-        err.textContent = L.errWrap(bad.map(b => b[1]).join(', '));
+      $$('.fl', form).forEach(f => f.classList.remove('is-bad'));
+      const problems = [];
+      if (name.length < 2) { problems.push(L.errName); $('#fName').parentElement.classList.add('is-bad'); }
+      if (phone.replace(/\D/g, '').length < 9) { problems.push(L.errPhone); $('#fPhone').parentElement.classList.add('is-bad'); }
+      if (!region) { problems.push(L.errRegion); $('#fRegion').parentElement.classList.add('is-bad'); }
+      if (problems.length) {
+        err.textContent = L.errWrap(problems.join(', '));
         err.hidden = false;
-        bad[0][0].focus();
+        gsap.fromTo(err, { x: -8 }, { x: 0, duration: 0.6, ease: 'elastic.out(1, .3)' });
         return;
       }
       err.hidden = true;
-      const text = [L.leadHello, `${L.fName}: ${name}`, `${L.fPhone}: ${phone}`, `${L.fRegion}: ${region}`, `${L.fSource}: ${source}`, msg ? `${L.fMsg}: ${msg}` : null]
-        .filter(Boolean).join('\n');
+      const text = [
+        L.leadHello,
+        `${L.fName}: ${name}`,
+        `${L.fPhone}: ${phone}`,
+        `${L.fRegion}: ${region}`,
+        `${L.fSource}: ${source}`,
+        msg ? `${L.fMsg}: ${msg}` : null,
+      ].filter(Boolean).join('\n');
       txt.textContent = text;
       const tg = 'https://t.me/ozodbekov?text=' + encodeURIComponent(text);
       $('#leadTg').href = tg;
-      let sent = false;
-      if (LEAD_API) {
-        busy = true;
-        send.disabled = true;
-        send.setAttribute('aria-busy', 'true');
-        $$('span', send).forEach((s) => { if (!s.hidden) { s.dataset.label = s.textContent; s.textContent = L.sending; } });
-        const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
-        try {
-          // text/plain keeps it a "simple" request: no CORS preflight round trip on a slow phone
-          const r = await fetch(LEAD_API, {
-            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' }, signal: stop.signal,
-            body: JSON.stringify({ name, phone, region, source, msg, lang: LANG, page: location.href, website: form.elements.website.value }),
-          });
-          sent = r.ok && (await r.json()).ok === true;
-        } catch (fail) { sent = false; }
-        clearTimeout(timer);
-        busy = false;
-        send.disabled = false;
-        send.removeAttribute('aria-busy');
-        $$('span', send).forEach((s) => { if (s.dataset.label) { s.textContent = s.dataset.label; delete s.dataset.label; } });
-      }
-      if (!sent) window.open(tg, '_blank', 'noopener');   // no bot (or it failed): the visitor sends it in Telegram
-      track(sent ? 'lead_bot' : 'lead');
-      via(ok, sent ? 'bot' : 'tg');
-      $('#leadCopy').hidden = sent;
-      txt.hidden = sent;
+      window.open(tg, '_blank', 'noopener');
       ok.hidden = false;
-      const head = $('h3:not([hidden])', ok);
-      head.setAttribute('tabindex', '-1');
-      head.focus();
+      gsap.fromTo(ok, { clipPath: 'circle(0% at 50% 100%)' }, { clipPath: 'circle(150% at 50% 100%)', duration: 1, ease: 'power3.inOut' });
+      gsap.from($$('h3, p, pre, .lead__ok-ctas', ok), { y: 20, autoAlpha: 0, stagger: 0.08, delay: 0.4, duration: 0.8 });
     });
-    $('#leadCopy').addEventListener('click', () => copyText(txt.textContent).then(r => toast(r ? L.leadCopied : L.copyFail)));
-    $('#leadBack').addEventListener('click', () => { ok.hidden = true; fields.name.focus(); });
+    $('#leadBack').addEventListener('click', () => {
+      gsap.to(ok, { clipPath: 'circle(0% at 50% 100%)', duration: 0.7, ease: 'power3.inOut', onComplete: () => { ok.hidden = true; } });
+    });
   }
 
-  // ------------------------------------------------------------------ nav, mobile menu, thumb CTA
-  const nav = $('#nav'), dock = $('.dock'), heroEl = $('#hero'), contact = $('#contact');
-  let menuOpen = false, pastHero = false, atContact = false;
-  const onScroll = () => nav.classList.toggle('is-solid', scrollY > 8);
-  addEventListener('scroll', onScroll, { passive: true });
+  // ------------------------------------------------------------------ nav
+  const nav = $('#nav');
+  let lastY = 0;
+  const onScroll = () => {
+    const y = window.scrollY;
+    nav.classList.toggle('is-solid', y > 40);
+    if (!menuOpen) nav.classList.toggle('is-hidden', y > 500 && y > lastY + 2);
+    if (y < lastY - 2) nav.classList.remove('is-hidden');
+    lastY = y;
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-  // the phone CTA: shown after the hero, hidden at the form itself and under the open menu
-  const syncDock = () => dock && dock.classList.toggle('is-on', pastHero && !atContact && !menuOpen);
-  if (heroEl) io(([e]) => { pastHero = !e.isIntersecting; syncDock(); }).observe(heroEl);
-  if (contact) io(([e]) => { atContact = e.isIntersecting; syncDock(); }, { rootMargin: '0px 0px -20% 0px' }).observe(contact);
 
   const navLinks = $$('.nav__links a');
-  const linkObs = io((entries) => entries.forEach((e) => {
-    const a = navLinks.find(l => l.getAttribute('href') === '#' + e.target.id);
-    if (a) a.classList.toggle('is-active', e.isIntersecting);
-  }), { rootMargin: '-50% 0px -50% 0px' });
-  navLinks.forEach((a) => { const s = document.getElementById(a.getAttribute('href').slice(1)); if (s) linkObs.observe(s); });
+  navLinks.forEach((a) => {
+    const sec = document.getElementById(a.getAttribute('href').slice(1));
+    if (!sec) return;
+    ScrollTrigger.create({ trigger: sec, start: 'top 50%', end: 'bottom 50%', onToggle: self => a.classList.toggle('is-active', self.isActive) });
+  });
 
+  // mobile menu
   const burger = $('#burger'), menu = $('#mobileMenu');
-  const setMenu = (open) => {
-    menuOpen = open;
-    menu.hidden = !open;
-    burger.setAttribute('aria-expanded', String(open));
-    document.body.style.overflow = open ? 'hidden' : '';
-    syncDock();
-    if (open) $('a', menu).focus();
-  };
-  burger.addEventListener('click', () => setMenu(!menuOpen));
-  $$('a', menu).forEach(a => a.addEventListener('click', () => setMenu(false)));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuOpen) { setMenu(false); burger.focus(); } });
+  function openMenu() {
+    menuOpen = true; menu.hidden = false; burger.setAttribute('aria-expanded', 'true'); lenis?.stop();
+    gsap.timeline()
+      .to(menu, { clipPath: 'circle(150% at calc(100% - 40px) 40px)', duration: 0.9, ease: 'expo.inOut' })
+      .fromTo($$('.mmenu__links a', menu), { yPercent: 100, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, stagger: 0.06, duration: 0.8 }, 0.35)
+      .fromTo('.mmenu__foot', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6 }, 0.6);
+  }
+  function closeMenu() {
+    menuOpen = false; burger.setAttribute('aria-expanded', 'false'); lenis?.start();
+    gsap.to(menu, { clipPath: 'circle(0% at calc(100% - 40px) 40px)', duration: 0.7, ease: 'expo.inOut', onComplete: () => { menu.hidden = true; } });
+  }
+  burger.addEventListener('click', () => (menuOpen ? closeMenu() : openMenu()));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menuOpen) closeMenu(); });
 
-  // ------------------------------------------------------------------ footer wordmark: exactly the width of the page
-  const mark = $('.foot__mark');
-  if (mark) {
-    let lastW = 0;
-    const fit = () => {
-      if (innerWidth === lastW) return;   // a phone's address bar showing/hiding is not a resize
-      lastW = innerWidth;
-      mark.style.fontSize = '100px';
-      const w = mark.firstElementChild.getBoundingClientRect().width, cs = getComputedStyle(mark);
-      const avail = mark.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-      if (w) mark.style.fontSize = (100 * avail / w).toFixed(2) + 'px';
-    };
-    (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit);
-    addEventListener('resize', fit, { passive: true });
+  // ------------------------------------------------------------------ cursor + magnetic
+  if (finePointer && !reduced) {
+    root.classList.add('has-cursor');
+    const cur = $('#cursor'), dot = $('.cursor__dot', cur), ring = $('.cursor__ring', cur), label = $('#cursorLabel');
+    const dx = gsap.quickTo(dot, 'x', { duration: 0.12, ease: 'power3' }), dy = gsap.quickTo(dot, 'y', { duration: 0.12, ease: 'power3' });
+    const rx = gsap.quickTo(ring, 'x', { duration: 0.5, ease: 'power3' }), ry = gsap.quickTo(ring, 'y', { duration: 0.5, ease: 'power3' });
+    window.addEventListener('pointermove', (e) => { dx(e.clientX); dy(e.clientY); rx(e.clientX); ry(e.clientY); }, { passive: true });
+    document.addEventListener('pointerover', (e) => {
+      const t = e.target.closest('[data-cursor], a, button, summary, label, input[type="range"]');
+      cur.classList.toggle('is-link', !!t && !t.dataset.cursor);
+      cur.classList.toggle('is-label', !!t && !!t.dataset.cursor);
+      label.textContent = t && t.dataset.cursor ? t.dataset.cursor : '';
+    });
+    document.addEventListener('pointerleave', () => gsap.to(cur, { autoAlpha: 0, duration: 0.3 }));
+    document.addEventListener('pointerenter', () => gsap.to(cur, { autoAlpha: 1, duration: 0.3 }));
+
+    $$('.magnetic').forEach((el) => {
+      const mx = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3' }), my = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3' });
+      const inner = el.querySelector('span');
+      const ix = inner && gsap.quickTo(inner, 'x', { duration: 0.6, ease: 'power3' }), iy = inner && gsap.quickTo(inner, 'y', { duration: 0.6, ease: 'power3' });
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+        mx(x * 0.28); my(y * 0.38);
+        if (inner) { ix(x * 0.12); iy(y * 0.16); }
+      });
+      el.addEventListener('pointerleave', () => {
+        gsap.to(el, { x: 0, y: 0, duration: 1, ease: 'elastic.out(1, .35)' });
+        if (inner) gsap.to(inner, { x: 0, y: 0, duration: 1, ease: 'elastic.out(1, .35)' });
+      });
+    });
   }
 
-  // ------------------------------------------------------------------ language switch: same section on the other language
+  // footer wordmark
+  if (!reduced) gsap.from('.foot__big', { yPercent: 40, autoAlpha: 0, duration: 1.6, scrollTrigger: { trigger: '.foot', start: 'top 90%', once: true } });
+
+  // ------------------------------------------------------------------ language switch: same place, no loader
+  // Leaving: remember the section in view and fade out. Arriving (js/boot.js saw the note): the loader
+  // is skipped, the page jumps to the same section and fades in. The other page is prefetched on hover.
   const SWITCH_KEY = 'ges:lang-switch';
-  $$('.lang a:not([aria-current])').forEach((a) => a.addEventListener('click', (e) => {
-    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
-    let cur = null;
-    $$('main section[id], footer section[id]').forEach((s) => { if (s.getBoundingClientRect().top <= innerHeight * 0.3) cur = s; });
-    const r = cur && cur.getBoundingClientRect();
-    try { sessionStorage.setItem(SWITCH_KEY, JSON.stringify({ id: cur ? cur.id : '', f: r ? clamp(-r.top / r.height, 0, 1) : 0, t: Date.now() })); } catch (err) { /* storage blocked: plain navigation */ }
-  }));
-  if (root.classList.contains('lang-switch')) {
+  const fadeOut = () => { document.body.style.transition = 'opacity .2s'; document.body.style.opacity = '0'; };
+  $$('.lang a:not([aria-current])').forEach((a) => {
+    const warm = () => {
+      if (a.dataset.warm) return;
+      a.dataset.warm = '1';
+      const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.href; document.head.appendChild(l);
+    };
+    ['pointerenter', 'touchstart', 'focus'].forEach(ev => a.addEventListener(ev, warm, { passive: true }));
+    a.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;   // new tab: nothing to keep
+      let cur = null;
+      $$('section[id]').forEach((s) => { if (s.getBoundingClientRect().top <= window.innerHeight * 0.3) cur = s; });
+      const r = cur && cur.getBoundingClientRect();
+      try { sessionStorage.setItem(SWITCH_KEY, JSON.stringify({ id: cur ? cur.id : '', f: r ? clamp(-r.top / r.height, 0, 1) : 0, t: Date.now() })); } catch (err) { return; }
+      e.preventDefault();
+      fadeOut();
+      setTimeout(() => { location.href = a.href; }, 200);
+    });
+  });
+  // back button restores this page from the bfcache: undo the fade
+  window.addEventListener('pageshow', (e) => { if (e.persisted) { document.body.style.opacity = ''; } });
+
+  const arrive = () => {
     let note = null;
     try { note = JSON.parse(sessionStorage.getItem(SWITCH_KEY) || 'null'); sessionStorage.removeItem(SWITCH_KEY); } catch (err) { /* ignore */ }
     const sec = note && note.id && document.getElementById(note.id);
-    if (sec) scrollTo(0, sec.getBoundingClientRect().top + scrollY + note.f * sec.offsetHeight);
+    ScrollTrigger.refresh();
+    if (sec) {
+      const y = sec.getBoundingClientRect().top + window.scrollY + note.f * sec.offsetHeight;
+      if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
+      else window.scrollTo(0, y);
+      ScrollTrigger.update();
+    }
     root.classList.add('switch-done');
-  }
-})();
+  };
+  if (langSwitch) setTimeout(arrive, 0);   // after the init above has laid the page out
+
+  if (document.readyState === 'complete') ScrollTrigger.refresh();
+  else window.addEventListener('load', () => ScrollTrigger.refresh());
+}
 
 // Offline copy: registered only on built pages (versioned main.js), never during local editing.
 if ('serviceWorker' in navigator && document.querySelector('script[src*="main.js?v="]')) {
-  addEventListener('load', () => {
+  window.addEventListener('load', () => {
     navigator.serviceWorker.register(SITE_BASE + 'sw.js', { scope: SITE_BASE }).catch(() => {});
   });
 }
+
+// Boot once the animation libraries are present. Some hosts inject external
+// scripts asynchronously, so never assume they ran before this file.
+(function boot(tries) {
+  if ((window.gsap && window.ScrollTrigger && (window.Lenis || tries > 20)) || tries > 120) mainGES();
+  else setTimeout(() => boot(tries + 1), 50);
+})(0);
